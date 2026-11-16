@@ -1,10 +1,19 @@
 # Próximos pasos
 
-Estado al 15/11/2026: **Tokengotchi 0.8.1 publicado** en el [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=krobn.tokengotchi) y en [GitHub](https://github.com/ChristianKrobn/tokengotchi).
+Estado al 16/11/2026: **Tokengotchi 0.8.1 publicado** en el [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=krobn.tokengotchi). La **0.8.2** está en GitHub y armada (`tokengotchi-0.8.2.vsix`), pero **sin publicar en el Marketplace**: la idea es esperar a resolver la cuenta del trabajo y sacar todo en una sola versión.
 
 ## Inmediato
 
 - [x] La 0.8.1 pasó la verificación y el GIF se ve arriba de la página del Marketplace.
+- [x] 0.8.2: nuevo balance del modo `tokens` (energía −0,5, saciedad −1,5, felicidad −0,4 por punto; dormir +40/h; descanso +10/h con Claude sin trabajar; sesión renovada +40) y lectura de `/usage` más tolerante.
+- [ ] Probar el balance nuevo un par de días y ajustar si hace falta (`DESGASTE_TOKENS` y `RITMO` en `extension.js`, o el ajuste `tokengotchi.tokensPorPunto`).
+- [ ] **Cuenta del trabajo: `/usage` no anda bien.** Falta ver qué devuelve ahí:
+  - en esa cuenta, correr `claude -p --no-session-persistence /usage` y guardar la salida (tapando el nombre de la empresa);
+  - anotar qué muestra la mascota: mensaje de error, barras en "s/d" o números que no coinciden;
+  - con eso, adaptar `parsearUsage` en `usage.js` y sumar una prueba en `test/usage.test.js` con esa salida.
+  - Posibles causas: plan Team/Enterprise con otro formato (por ejemplo gasto en dólares en vez de %), sin límite semanal, o el `claude` de esa cuenta en otra ruta (`tokengotchi.rutaClaude`).
+- [ ] **Usage credits (extra usage) bloqueados en la cuenta del trabajo**: los habilita o bloquea el administrador de la organización; la extensión no los usa ni los puede activar. Idea: si `/usage` informa que están bloqueados, mostrarlo en el panel ("créditos bloqueados por tu organización").
+- [ ] Después de lo anterior: subir `version`, actualizar `CHANGELOG.md`, armar el `.vsix` y publicarlo con **Update** en el panel del publicador.
 
 ## Publicación
 
