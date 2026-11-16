@@ -1,0 +1,294 @@
+{
+  "meta": {
+    "codigo": "zh-cn",
+    "nombre": "简体中文"
+  },
+  "etapas": {
+    "bebe": "比特兽",
+    "novato": "令牌兽",
+    "campeon": "提示兽",
+    "mega": "超级令牌兽"
+  },
+  "animo": {
+    "durmiendo": "睡觉中",
+    "sinPilas": "没电了（达到限额）",
+    "panico": "慌了",
+    "estresado": "压力山大",
+    "hambre": "饿了",
+    "sueno": "困了",
+    "migas": "满身饼干屑",
+    "triste": "难过",
+    "feliz": "超开心",
+    "tranqui": "淡定"
+  },
+  "frases": {
+    "galleta": [
+      "嗷呜！又香又脆 🍪",
+      "巧克力豆的？你太懂我了",
+      "吃了这个，什么 bug 都能找到",
+      "好吧，既然你坚持……再来一块",
+      "饼干已收到，信号满格 📶",
+      "有力气再看一份日志了",
+      "嘿嘿，你真好"
+    ],
+    "lleno": [
+      "吃不下啦 😵",
+      "停停停，要撑爆了",
+      "留着待会儿吃吧"
+    ],
+    "jugar": [
+      "哇～ 🎈",
+      "再来再来！",
+      "我赢啦，嘿嘿",
+      "好好玩！"
+    ],
+    "cansado": [
+      "累瘫了……让我睡会儿 😴",
+      "电量不足了"
+    ],
+    "dormir": [
+      "晚安…… 💤",
+      "Zzz……"
+    ],
+    "despertar": [
+      "早上好！☀️",
+      "电充满啦"
+    ],
+    "limpiar": [
+      "干干净净！✨",
+      "拜拜，饼干屑",
+      "好清爽"
+    ],
+    "yaLimpio": [
+      "我已经很干净啦"
+    ],
+    "mimo": [
+      "嘿嘿 ❤️",
+      "好痒！",
+      "喜欢你",
+      "☺️"
+    ],
+    "durmiendo": [
+      "嘘……它在睡觉 💤"
+    ],
+    "guardar": [
+      "保存啦，真棒！💾",
+      "最喜欢看你写代码了"
+    ],
+    "crecer": [
+      "我长大啦！现在是{etapa}了 🎉"
+    ],
+    "nacer": [
+      "你好！我刚出生 🥚"
+    ],
+    "laburo": [
+      "呼，干了 {n} tokens 的活 😮‍💨",
+      "想了好多……{n} tokens",
+      "被榨干了：{n} tokens 💦"
+    ],
+    "agotado": [
+      "不行了……{n} tokens 🥵",
+      "急需一块饼干"
+    ],
+    "despertado": [
+      "把我叫醒干活！😫"
+    ],
+    "renovado": [
+      "会话刷新啦！电量满满 ⚡",
+      "新会话，满血复活！🔋"
+    ],
+    "estres": [
+      "会话已用 {p}%……我有点紧张了 😬"
+    ],
+    "panico": [
+      "会话用了 {p}%！慌了！😱",
+      "会话快用完了…… 😰"
+    ],
+    "prompt": [
+      "开工！💪",
+      "好，马上来 👀",
+      "要做什么？我看看",
+      "收到，开始干活"
+    ],
+    "llamado": [
+      "哇，你叫我了！☀️ 这就起床"
+    ],
+    "agenteSale": [
+      "派了个小{tipo}去调查！🏃",
+      "小{tipo}出发了",
+      "分而治之：小{tipo}在路上"
+    ],
+    "agenteVuelve": [
+      "小{tipo}带着情报回来了！📦",
+      "小{tipo}回来了，好耶！",
+      "小{tipo}搞定了 ✨"
+    ],
+    "agenteFalla": [
+      "小{tipo}鼻青脸肿地回来了 🤕",
+      "小{tipo}出师不利……"
+    ],
+    "agentePerdido": [
+      "小{tipo}跟丢了 🤷"
+    ],
+    "error": [
+      "哎呀，出错了 😬",
+      "呜，得重试一下",
+      "嗯……没成功"
+    ],
+    "fin": [
+      "搞定！✅",
+      "做完啦！🎉",
+      "完成。还要做什么？"
+    ],
+    "finPesado": [
+      "做完啦！呼，{n} tokens 😮‍💨",
+      "搞定了，但被榨干了：{n} tokens 💦"
+    ],
+    "consulta": [
+      "查好了：会话 {c} · 本周 {s} 📊"
+    ],
+    "idioma": [
+      "现在我会说中文啦！🇨🇳"
+    ]
+  },
+  "resumen": {
+    "herramienta": "{n} 个工具",
+    "herramientas": "{n} 个工具",
+    "mini": "{n} 个小助手",
+    "minis": "{n} 个小助手",
+    "tokens": "{n} tokens"
+  },
+  "ui": {
+    "ariaMascota": "火花形状的橙色宠物",
+    "ariaLimites": "Claude 使用限额",
+    "indicadores": {
+      "saciedad": "🍪 饱腹",
+      "felicidad": "❤️ 心情",
+      "energia": "⚡ 精力",
+      "limpieza": "✨ 清洁"
+    },
+    "botones": {
+      "galleta": "🍪 饼干",
+      "jugar": "🎈 玩耍",
+      "dormir": "💤 睡觉",
+      "despertar": "☀️ 叫醒",
+      "limpiar": "🧽 清洁",
+      "usage": "🔄 查询 /usage",
+      "usageTitulo": "运行 claude -p /usage（不消耗 tokens）",
+      "consultando": "⏳ 查询中……"
+    },
+    "limites": {
+      "titulo": "Claude 限额",
+      "pctUsado": "% 已用",
+      "datoDe": "{edad}的数据",
+      "sesion": "⏳ 5 小时会话",
+      "semana": "📅 本周",
+      "sinDatos": "还没有数据。Claude Code 下次回复后就会出现（Pro、Max 和 Ultra 套餐）。",
+      "sd": "无数据",
+      "seRenovo": "已刷新"
+    },
+    "datos": {
+      "galletas": "饼干",
+      "edad": "年龄",
+      "proxima": "下一阶段",
+      "proximaEn": "再 {n} 🍪 变成{etapa}",
+      "yaGrande": "已经长大啦",
+      "tokensHoy": "今日 tokens",
+      "tokensAyudaTokens": "Claude Code 今天用掉的 tokens。用得越多，它越累。",
+      "tokensAyudaTiempo": "时间模式：显示 tokens，但不会让它变累。"
+    },
+    "edad": {
+      "minutos": "{m} 分钟",
+      "horas": "{h} 小时 {m} 分钟",
+      "dias": "{d} 天 {h} 小时"
+    },
+    "antiguedad": {
+      "minutos": "{n} 分钟前",
+      "horas": "{n} 小时前",
+      "dias": "{n} 天前"
+    },
+    "minis": {
+      "uno": "{n} 个小助手",
+      "varios": "{n} 个小助手"
+    },
+    "menu": {
+      "abrir": "菜单",
+      "cerrar": "关闭菜单",
+      "idioma": "语言",
+      "idiomaAuto": "自动（跟随 VS Code）",
+      "modo": "什么会让它累",
+      "modoTokens": "Claude 的 tokens",
+      "modoTiempo": "时间流逝（经典）",
+      "acciones": "操作",
+      "usage": "立即查询限额",
+      "ajustes": "打开设置",
+      "reiniciar": "从头开始",
+      "acerca": "Tokengotchi v{v}：和 Claude Code 住在一起的小宠物。"
+    }
+  },
+  "herramientas": {
+    "Bash": "正在运行命令",
+    "PowerShell": "正在运行命令",
+    "Read": "正在读取文件",
+    "Edit": "正在编辑代码",
+    "Write": "正在写入文件",
+    "NotebookEdit": "正在编辑 notebook",
+    "Grep": "正在搜索代码",
+    "Glob": "正在查找文件",
+    "WebSearch": "正在网上搜索",
+    "WebFetch": "正在读取网页",
+    "Agent": "正在启动代理",
+    "Task": "正在启动代理",
+    "TodoWrite": "正在整理任务",
+    "Skill": "正在使用 skill",
+    "ToolSearch": "正在查找工具",
+    "Artifact": "正在发布页面",
+    "AskUserQuestion": "等你回复中",
+    "pensando": "思考中",
+    "escribiendo": "正在写回复",
+    "leyendo": "正在阅读你的请求",
+    "esperando": "等小助手们回来",
+    "otra": "正在使用 {n}"
+  },
+  "dias": [
+    "周日",
+    "周一",
+    "周二",
+    "周三",
+    "周四",
+    "周五",
+    "周六"
+  ],
+  "barra": {
+    "esta": "{nombre}现在：{animo}",
+    "atributos": "饱腹 {s} · 心情 {f} · 精力 {e} · 清洁 {l}",
+    "tokensHoy": "今日 Claude tokens：{n}",
+    "limitesDato": "限额（{edad}的数据）：",
+    "sesion": "5 小时会话：{v}",
+    "semana": "本周：{v}",
+    "renueva": "{h} 刷新",
+    "trabajando": "Claude 正在工作：{tarea}",
+    "clic": "点击打开"
+  },
+  "avisos": {
+    "hambre": "{nombre}饿了 🍪",
+    "hambreBoton": "喂饼干",
+    "sueno": "{nombre}困得站着都要睡着了 😴",
+    "suenoBoton": "让它去睡觉",
+    "migas": "{nombre}满身都是饼干屑",
+    "migasBoton": "清洁",
+    "cinco": "{nombre}：5 小时会话已用 {p}%",
+    "cincoRenueva": "（{h} 刷新）",
+    "semana": "{nombre}：每周限额已用 {p}%",
+    "semanaRenueva": "（{h} 刷新）",
+    "reiniciarPregunta": "要从头开始吗？饼干和当前阶段都会清零。",
+    "reiniciarSi": "是的，从头开始",
+    "usageFallo": "Tokengotchi：无法查询 /usage：{e}",
+    "usageSinClaude": "找不到 claude 命令。请检查 tokengotchi.rutaClaude 设置。",
+    "usageSinDatos": "/usage 的输出里没有百分比（可能是无限制套餐或格式变了）。"
+  },
+  "statusline": {
+    "renueva": "{h} 刷新",
+    "semana": "本周"
+  }
+}

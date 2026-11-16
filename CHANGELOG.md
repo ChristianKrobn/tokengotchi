@@ -1,0 +1,91 @@
+# Changelog
+
+All notable changes to Tokengotchi are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project follows [Semantic Versioning](https://semver.org/).
+
+## [0.8.0]
+
+### Changed
+- **Renamed from Claudegotchi to Tokengotchi**, a general name for a pet that lives on AI tokens (Anthropic's trademark guidelines do not allow "Claude" in product names). Command and setting IDs are now `tokengotchi.*`; the pet starts over after the rename.
+- Stages are now Digimon-style: Bitmon → Tokenmon → Promptmon → MegaTokenmon (localized in Japanese and Chinese).
+- Wider label column for the stats, so long labels (e.g. Japanese) fit.
+- Status line defaults are in English until the extension writes its own texts.
+- `/usage` error messages are translated.
+
+### Added
+- Marketplace icon, gallery banner, screenshots in the README, repository/bugs/homepage links, English keywords and the `AI` category.
+- `scripts/capturas.js` to regenerate the icon and screenshots.
+
+## [0.7.0]
+
+### Added
+- Six languages: Spanish, English, Simplified Chinese, Brazilian Portuguese, French and Japanese (`tokengotchi.idioma`, `auto` follows the VS Code language).
+- Localized extension manifest: command titles and setting descriptions (`package.nls.*.json`).
+- ☰ menu in the panel: language, mode, check limits, open settings, start over, and the version.
+- View title buttons (give cookie, check `/usage`, change language, settings) and a `···` menu (play, sleep, clean, start over).
+- Language quick pick (*Change language* command).
+- *Open settings* command.
+- `scripts/validar-i18n.js` to check translations against Spanish.
+
+### Changed
+- Minis are labeled with the agent's short description (or its type when there is none).
+
+## [0.6.0]
+
+### Added
+- Live Claude Code activity: the pet pulls out a laptop and types while Claude works, with a tool chip showing the current action and code sparks.
+- A "mini" pet for every subagent; it hops on each tool use and merges back into the pet when the agent finishes (background agents included).
+- Reactions to a new prompt (wakes up if asleep), to errors and to the end of a turn, with a summary of tools, minis and tokens.
+- Spinning status bar icon while Claude is working, plus the number of active minis.
+
+## [0.5.0]
+
+### Changed
+- In `tokens` mode, energy depends only on tokens: playing and the passage of time no longer drain it.
+
+### Added
+- Extension version shown in the panel.
+
+## [0.4.0]
+
+### Added
+- *Check limits (/usage)* button and command, running `claude -p /usage` (uses no tokens).
+- Automatic `/usage` query every 15 minutes while the window is focused (`tokengotchi.consultarUsageCadaMin`).
+- `tokengotchi.rutaClaude` to set the Claude Code executable.
+
+### Changed
+- `/usage` runs with `--no-session-persistence`, so queries leave no session files.
+
+## [0.3.0]
+
+### Added
+- 5-hour session and weekly limits, read from an optional Claude Code statusLine script (`statusline.js`) and from the cached copy in `~/.claude.json`.
+- Stressed, panic and out-of-juice moods based on the limits.
+- Notifications at 80 % of the session or weekly limit.
+- Recovery when the 5-hour session resets.
+
+## [0.2.0]
+
+### Added
+- Claude Code token usage, read from local transcripts, tires the pet.
+- `tokengotchi.modo` (`tokens` / `tiempo`) and `tokengotchi.tokensPorPunto`.
+- `tokengotchi.carpetaClaude` for a custom Claude Code data folder.
+
+## [0.1.0]
+
+### Added
+- Orange spark pet in the VS Code sidebar: cookies, play, sleep and clean.
+- Four growth stages by cookies eaten.
+- Status bar item.
+- Notifications when hungry, sleepy or covered in crumbs.
+- Reward on file save.
+- *Start over* command.
+
+[0.7.0]: #070
+[0.6.0]: #060
+[0.5.0]: #050
+[0.4.0]: #040
+[0.3.0]: #030
+[0.2.0]: #020
+[0.1.0]: #010

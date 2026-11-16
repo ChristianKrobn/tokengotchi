@@ -1,25 +1,44 @@
 {
-  "name": "claudegotchi",
-  "displayName": "Claudegotchi",
-  "description": "Una mascota virtual naranja, estilo tamagotchi, que vive en VS Code y come galletas.",
-  "version": "0.4.0",
+  "name": "tokengotchi",
+  "displayName": "%displayName%",
+  "description": "%description%",
+  "version": "0.8.0",
   "publisher": "krobn",
   "license": "MIT",
+  "icon": "images/icon.png",
+  "galleryBanner": {
+    "color": "#2b1810",
+    "theme": "dark"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ChristianKrobn/tokengotchi.git"
+  },
+  "bugs": {
+    "url": "https://github.com/ChristianKrobn/tokengotchi/issues"
+  },
+  "homepage": "https://github.com/ChristianKrobn/tokengotchi#readme",
   "engines": {
     "vscode": "^1.85.0"
   },
   "categories": [
-    "Other"
+    "Other",
+    "AI"
   ],
   "keywords": [
     "tamagotchi",
-    "mascota",
+    "virtual pet",
     "pet",
-    "galletas"
+    "claude code",
+    "ai",
+    "agents",
+    "tokens",
+    "usage limits",
+    "digimon"
   ],
   "main": "./extension.js",
   "scripts": {
-    "test": "node test/logica.test.js && node test/tokens.test.js && node test/limites.test.js && node test/usage.test.js"
+    "test": "node test/actividad.test.js && node test/logica.test.js && node test/tokens.test.js && node test/limites.test.js && node test/usage.test.js && node test/idioma.test.js && node scripts/validar-i18n.js"
   },
   "activationEvents": [
     "onStartupFinished"
@@ -28,74 +47,186 @@
     "viewsContainers": {
       "activitybar": [
         {
-          "id": "claudegotchi",
-          "title": "Claudegotchi",
+          "id": "tokengotchi",
+          "title": "%view.container%",
           "icon": "media/icon.svg"
         }
       ]
     },
     "views": {
-      "claudegotchi": [
+      "tokengotchi": [
         {
           "type": "webview",
-          "id": "claudegotchi.vista",
-          "name": "Mascota"
+          "id": "tokengotchi.vista",
+          "name": "%view.mascota%"
         }
       ]
     },
     "commands": [
-      { "command": "claudegotchi.abrir", "title": "Abrir mascota", "category": "Claudegotchi" },
-      { "command": "claudegotchi.galleta", "title": "Dar galleta", "category": "Claudegotchi" },
-      { "command": "claudegotchi.jugar", "title": "Jugar", "category": "Claudegotchi" },
-      { "command": "claudegotchi.dormir", "title": "Dormir / despertar", "category": "Claudegotchi" },
-      { "command": "claudegotchi.limpiar", "title": "Limpiar migas", "category": "Claudegotchi" },
-      { "command": "claudegotchi.usage", "title": "Consultar límites (/usage)", "category": "Claudegotchi" },
-      { "command": "claudegotchi.reiniciar", "title": "Empezar de cero", "category": "Claudegotchi" }
+      {
+        "command": "tokengotchi.abrir",
+        "title": "%cmd.abrir%",
+        "category": "Tokengotchi"
+      },
+      {
+        "command": "tokengotchi.galleta",
+        "title": "%cmd.galleta%",
+        "category": "Tokengotchi",
+        "icon": "$(heart)"
+      },
+      {
+        "command": "tokengotchi.jugar",
+        "title": "%cmd.jugar%",
+        "category": "Tokengotchi"
+      },
+      {
+        "command": "tokengotchi.dormir",
+        "title": "%cmd.dormir%",
+        "category": "Tokengotchi"
+      },
+      {
+        "command": "tokengotchi.limpiar",
+        "title": "%cmd.limpiar%",
+        "category": "Tokengotchi"
+      },
+      {
+        "command": "tokengotchi.usage",
+        "title": "%cmd.usage%",
+        "category": "Tokengotchi",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "tokengotchi.idioma",
+        "title": "%cmd.idioma%",
+        "category": "Tokengotchi",
+        "icon": "$(globe)"
+      },
+      {
+        "command": "tokengotchi.ajustes",
+        "title": "%cmd.ajustes%",
+        "category": "Tokengotchi",
+        "icon": "$(gear)"
+      },
+      {
+        "command": "tokengotchi.reiniciar",
+        "title": "%cmd.reiniciar%",
+        "category": "Tokengotchi"
+      }
     ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "tokengotchi.galleta",
+          "when": "view == tokengotchi.vista",
+          "group": "navigation@1"
+        },
+        {
+          "command": "tokengotchi.usage",
+          "when": "view == tokengotchi.vista",
+          "group": "navigation@2"
+        },
+        {
+          "command": "tokengotchi.idioma",
+          "when": "view == tokengotchi.vista",
+          "group": "navigation@3"
+        },
+        {
+          "command": "tokengotchi.ajustes",
+          "when": "view == tokengotchi.vista",
+          "group": "navigation@4"
+        },
+        {
+          "command": "tokengotchi.jugar",
+          "when": "view == tokengotchi.vista",
+          "group": "1_cuidar@1"
+        },
+        {
+          "command": "tokengotchi.dormir",
+          "when": "view == tokengotchi.vista",
+          "group": "1_cuidar@2"
+        },
+        {
+          "command": "tokengotchi.limpiar",
+          "when": "view == tokengotchi.vista",
+          "group": "1_cuidar@3"
+        },
+        {
+          "command": "tokengotchi.reiniciar",
+          "when": "view == tokengotchi.vista",
+          "group": "9_peligro@1"
+        }
+      ]
+    },
     "configuration": {
-      "title": "Claudegotchi",
+      "title": "Tokengotchi",
       "properties": {
-        "claudegotchi.modo": {
+        "tokengotchi.idioma": {
           "type": "string",
-          "enum": ["tokens", "tiempo"],
+          "enum": [
+            "auto",
+            "es",
+            "en",
+            "zh-cn",
+            "pt-br",
+            "fr",
+            "ja"
+          ],
+          "enumItemLabels": [
+            "Auto",
+            "Español",
+            "English",
+            "简体中文",
+            "Português (Brasil)",
+            "Français",
+            "日本語"
+          ],
+          "default": "auto",
+          "description": "%config.idioma%"
+        },
+        "tokengotchi.modo": {
+          "type": "string",
+          "enum": [
+            "tokens",
+            "tiempo"
+          ],
           "enumDescriptions": [
-            "Lo que más lo cansa es el uso de tokens de Claude Code; el tiempo pesa poco.",
-            "Tamagotchi clásico: solo el paso del tiempo baja los atributos."
+            "%config.modo.tokens%",
+            "%config.modo.tiempo%"
           ],
           "default": "tokens",
-          "description": "Qué hace bajar la energía, la saciedad y la felicidad."
+          "description": "%config.modo%"
         },
-        "claudegotchi.tokensPorPunto": {
+        "tokengotchi.tokensPorPunto": {
           "type": "number",
           "default": 40000,
           "minimum": 1000,
-          "description": "Tokens de esfuerzo que le cuestan 1 punto de energía (también baja 0,66 de saciedad y 0,5 de felicidad). Más bajo = se cansa más rápido. Esfuerzo = entrada + escritura de caché + salida x5 + lectura de caché x0,1."
+          "description": "%config.tokensPorPunto%"
         },
-        "claudegotchi.consultarUsageCadaMin": {
+        "tokengotchi.consultarUsageCadaMin": {
           "type": "number",
           "default": 15,
           "minimum": 0,
-          "description": "Cada cuántos minutos ejecutar `claude -p /usage` para actualizar los límites de 5 h y semana (no gasta tokens). Solo con la ventana de VS Code activa. 0 = solo a mano."
+          "description": "%config.consultarUsageCadaMin%"
         },
-        "claudegotchi.rutaClaude": {
+        "tokengotchi.rutaClaude": {
           "type": "string",
           "default": "",
-          "description": "Ruta del ejecutable de Claude Code. Vacío = ~/.local/bin/claude o el que esté en el PATH."
+          "description": "%config.rutaClaude%"
         },
-        "claudegotchi.carpetaClaude": {
+        "tokengotchi.carpetaClaude": {
           "type": "string",
           "default": "",
-          "description": "Carpeta de datos de Claude Code. Vacío = CLAUDE_CONFIG_DIR o ~/.claude."
+          "description": "%config.carpetaClaude%"
         },
-        "claudegotchi.avisos": {
+        "tokengotchi.avisos": {
           "type": "boolean",
           "default": true,
-          "description": "Avisar con una notificación cuando la mascota tiene hambre, sueño o está llena de migas."
+          "description": "%config.avisos%"
         },
-        "claudegotchi.premiarAlGuardar": {
+        "tokengotchi.premiarAlGuardar": {
           "type": "boolean",
           "default": true,
-          "description": "Guardar archivos pone contenta a la mascota (como mucho una vez cada 5 minutos)."
+          "description": "%config.premiarAlGuardar%"
         }
       }
     }

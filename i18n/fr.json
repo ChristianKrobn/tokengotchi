@@ -1,0 +1,294 @@
+{
+  "meta": {
+    "codigo": "fr",
+    "nombre": "Français"
+  },
+  "etapas": {
+    "bebe": "Bitmon",
+    "novato": "Tokenmon",
+    "campeon": "Promptmon",
+    "mega": "MégaTokenmon"
+  },
+  "animo": {
+    "durmiendo": "Endormi",
+    "sinPilas": "À plat (limite)",
+    "panico": "En panique",
+    "estresado": "Stressé",
+    "hambre": "Affamé",
+    "sueno": "Fatigué",
+    "migas": "Plein de miettes",
+    "triste": "Triste",
+    "feliz": "Aux anges",
+    "tranqui": "Tranquille"
+  },
+  "frases": {
+    "galleta": [
+      "Miam ! Croustillant et délicieux 🍪",
+      "Aux pépites de chocolat ? T'es un génie",
+      "Avec ça, je trouve n'importe quel bug",
+      "Bon, si tu insistes... encore un",
+      "Cookie reçu, réseau 5 barres 📶",
+      "J'ai l'énergie pour lire un autre log",
+      "Hé, trop sympa"
+    ],
+    "lleno": [
+      "J'en peux plus 😵",
+      "Stop, je vais exploser",
+      "Garde-le pour plus tard"
+    ],
+    "jugar": [
+      "Youpi ! 🎈",
+      "Encore, encore !",
+      "Je t'ai battu, hé hé",
+      "Trop marrant !"
+    ],
+    "cansado": [
+      "Je suis lessivé... laisse-moi dormir 😴",
+      "J'ai plus de batterie"
+    ],
+    "dormir": [
+      "Bonne nuit... 💤",
+      "Zzz..."
+    ],
+    "despertar": [
+      "Bonjour ! ☀️",
+      "Batteries rechargées"
+    ],
+    "limpiar": [
+      "Impeccable ! ✨",
+      "Adieu les miettes",
+      "Tout frais"
+    ],
+    "yaLimpio": [
+      "Je suis déjà tout propre"
+    ],
+    "mimo": [
+      "Hé hé ❤️",
+      "Ça chatouille !",
+      "Je t'aime",
+      "☺️"
+    ],
+    "durmiendo": [
+      "Chut... il dort 💤"
+    ],
+    "guardar": [
+      "Bien joué, c'est sauvegardé ! 💾",
+      "J'adore te voir coder"
+    ],
+    "crecer": [
+      "J'ai grandi ! Je suis {etapa} 🎉"
+    ],
+    "nacer": [
+      "Coucou ! Je viens de naître 🥚"
+    ],
+    "laburo": [
+      "Ouf, {n} tokens de boulot 😮‍💨",
+      "J'ai bien réfléchi... {n} tokens",
+      "Tu m'as essoré : {n} tokens 💦"
+    ],
+    "agotado": [
+      "J'en peux plus... {n} tokens 🥵",
+      "Il me faut un cookie, vite"
+    ],
+    "despertado": [
+      "Tu m'as réveillé pour bosser ! 😫"
+    ],
+    "renovado": [
+      "Session renouvelée ! Batteries neuves ⚡",
+      "Nouvelle session, à fond ! 🔋"
+    ],
+    "estres": [
+      "Déjà {p} % de la session... je stresse 😬"
+    ],
+    "panico": [
+      "{p} % de la session ! Panique ! 😱",
+      "Presque plus de session... 😰"
+    ],
+    "prompt": [
+      "Au boulot ! 💪",
+      "C'est parti 👀",
+      "On fait quoi ? Je lis",
+      "Reçu, je m'y mets"
+    ],
+    "llamado": [
+      "Oh, tu m'appelles ! ☀️ Je me lève"
+    ],
+    "agenteSale": [
+      "J'envoie un mini {tipo} enquêter ! 🏃",
+      "Un mini {tipo} est parti",
+      "Diviser pour régner : mini {tipo} en route"
+    ],
+    "agenteVuelve": [
+      "Le mini {tipo} revient avec des infos ! 📦",
+      "Mini {tipo} de retour, super !",
+      "Le mini {tipo} a fini ✨"
+    ],
+    "agenteFalla": [
+      "Le mini {tipo} est revenu amoché 🤕",
+      "Ça s'est mal passé pour le mini {tipo}..."
+    ],
+    "agentePerdido": [
+      "J'ai perdu la trace du mini {tipo} 🤷"
+    ],
+    "error": [
+      "Oups, ça a planté 😬",
+      "Oups, faut réessayer",
+      "Hmm, ça n'a pas marché"
+    ],
+    "fin": [
+      "C'est fait ! ✅",
+      "J'ai fini ! 🎉",
+      "Terminé. Et ensuite ?"
+    ],
+    "finPesado": [
+      "J'ai fini ! Ouf, {n} tokens 😮‍💨",
+      "Fini, mais tu m'as essoré : {n} tokens 💦"
+    ],
+    "consulta": [
+      "J'ai vérifié : session {c} · semaine {s} 📊"
+    ],
+    "idioma": [
+      "Maintenant je parle français ! 🇫🇷"
+    ]
+  },
+  "resumen": {
+    "herramienta": "{n} outil",
+    "herramientas": "{n} outils",
+    "mini": "{n} mini",
+    "minis": "{n} minis",
+    "tokens": "{n} tokens"
+  },
+  "ui": {
+    "ariaMascota": "Animal orange en forme d'étincelle",
+    "ariaLimites": "Limites d'utilisation de Claude",
+    "indicadores": {
+      "saciedad": "🍪 Satiété",
+      "felicidad": "❤️ Bonheur",
+      "energia": "⚡ Énergie",
+      "limpieza": "✨ Propreté"
+    },
+    "botones": {
+      "galleta": "🍪 Cookie",
+      "jugar": "🎈 Jouer",
+      "dormir": "💤 Dormir",
+      "despertar": "☀️ Réveiller",
+      "limpiar": "🧽 Nettoyer",
+      "usage": "🔄 Vérifier /usage",
+      "usageTitulo": "Lance claude -p /usage (ne consomme pas de tokens)",
+      "consultando": "⏳ Vérification..."
+    },
+    "limites": {
+      "titulo": "Limites de Claude",
+      "pctUsado": "% utilisé",
+      "datoDe": "donnée d'il y a {edad}",
+      "sesion": "⏳ Session 5 h",
+      "semana": "📅 Semaine",
+      "sinDatos": "Pas encore de données. Elles apparaissent après la prochaine réponse de Claude Code (forfaits Pro, Max et Ultra).",
+      "sd": "n/d",
+      "seRenovo": "renouvelé"
+    },
+    "datos": {
+      "galletas": "Cookies",
+      "edad": "Âge",
+      "proxima": "Prochaine étape",
+      "proximaEn": "{etapa} dans {n} 🍪",
+      "yaGrande": "Déjà grand",
+      "tokensHoy": "Tokens aujourd'hui",
+      "tokensAyudaTokens": "Tokens utilisés par Claude Code aujourd'hui. Plus il en utilise, plus il se fatigue.",
+      "tokensAyudaTiempo": "Mode temps : les tokens sont affichés mais ne le fatiguent pas."
+    },
+    "edad": {
+      "minutos": "{m} min",
+      "horas": "{h} h {m} min",
+      "dias": "{d} j {h} h"
+    },
+    "antiguedad": {
+      "minutos": "il y a {n} min",
+      "horas": "il y a {n} h",
+      "dias": "il y a {n} j"
+    },
+    "minis": {
+      "uno": "{n} mini",
+      "varios": "{n} minis"
+    },
+    "menu": {
+      "abrir": "Menu",
+      "cerrar": "Fermer le menu",
+      "idioma": "Langue",
+      "idiomaAuto": "Automatique (celle de VS Code)",
+      "modo": "Ce qui le fatigue",
+      "modoTokens": "Les tokens de Claude",
+      "modoTiempo": "Le temps qui passe (classique)",
+      "acciones": "Actions",
+      "usage": "Vérifier les limites",
+      "ajustes": "Ouvrir les paramètres",
+      "reiniciar": "Repartir de zéro",
+      "acerca": "Tokengotchi v{v} : un compagnon qui vit avec Claude Code."
+    }
+  },
+  "herramientas": {
+    "Bash": "Lance une commande",
+    "PowerShell": "Lance une commande",
+    "Read": "Lit un fichier",
+    "Edit": "Modifie du code",
+    "Write": "Écrit un fichier",
+    "NotebookEdit": "Modifie un notebook",
+    "Grep": "Cherche dans le code",
+    "Glob": "Cherche des fichiers",
+    "WebSearch": "Cherche sur le web",
+    "WebFetch": "Lit une page",
+    "Agent": "Lance un agent",
+    "Task": "Lance un agent",
+    "TodoWrite": "Range les tâches",
+    "Skill": "Utilise une skill",
+    "ToolSearch": "Cherche des outils",
+    "Artifact": "Publie une page",
+    "AskUserQuestion": "Attend ta réponse",
+    "pensando": "Réfléchit",
+    "escribiendo": "Écrit la réponse",
+    "leyendo": "Lit ta demande",
+    "esperando": "Attend les minis",
+    "otra": "Utilise {n}"
+  },
+  "dias": [
+    "dim",
+    "lun",
+    "mar",
+    "mer",
+    "jeu",
+    "ven",
+    "sam"
+  ],
+  "barra": {
+    "esta": "{nombre} est : {animo}",
+    "atributos": "Satiété {s} · Bonheur {f} · Énergie {e} · Propreté {l}",
+    "tokensHoy": "Tokens de Claude aujourd'hui : {n}",
+    "limitesDato": "Limites (donnée d'il y a {edad}) :",
+    "sesion": "Session 5 h : {v}",
+    "semana": "Semaine : {v}",
+    "renueva": "renouv. {h}",
+    "trabajando": "Claude travaille : {tarea}",
+    "clic": "Clic pour ouvrir"
+  },
+  "avisos": {
+    "hambre": "{nombre} a faim 🍪",
+    "hambreBoton": "Donner un cookie",
+    "sueno": "{nombre} dort debout 😴",
+    "suenoBoton": "L'envoyer au lit",
+    "migas": "{nombre} est plein de miettes",
+    "migasBoton": "Nettoyer",
+    "cinco": "{nombre} : tu as utilisé {p} % de la session de 5 h",
+    "cincoRenueva": " (renouvelée à {h})",
+    "semana": "{nombre} : tu as utilisé {p} % de la limite hebdo",
+    "semanaRenueva": " (renouvelée le {h})",
+    "reiniciarPregunta": "Repartir de zéro ? Les cookies et l'étape actuelle seront perdus.",
+    "reiniciarSi": "Oui, repartir de zéro",
+    "usageFallo": "Tokengotchi : impossible de vérifier /usage : {e}",
+    "usageSinClaude": "Commande claude introuvable. Vérifie le réglage tokengotchi.rutaClaude.",
+    "usageSinDatos": "La sortie de /usage ne contient pas les pourcentages (forfait sans limites ou nouveau format ?)."
+  },
+  "statusline": {
+    "renueva": "renouv. {h}",
+    "semana": "semaine"
+  }
+}

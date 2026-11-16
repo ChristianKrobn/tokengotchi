@@ -94,12 +94,46 @@ body.noche .flotar { animation-duration: 6s; }
 .efectos span { position: absolute; top: 40%; font-size: 18px; pointer-events: none; opacity: 0; animation: sube 1.3s ease-out forwards; }
 @keyframes sube { 0% { opacity: 1; } 100% { transform: translate(var(--dx), -80px) scale(1.3); opacity: 0; } }
 
-.cabecera { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.cabecera { position: relative; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.nombre-animo { min-width: 0; display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
 .cabecera strong { font-size: 1.25em; }
-.cabecera span { color: var(--vscode-descriptionForeground); }
+.cabecera #animo { color: var(--vscode-descriptionForeground); }
+
+/* ---- Menú ☰ ---- */
+.btn-menu {
+  flex: none; width: 30px; height: 28px; border-radius: 7px; cursor: pointer; font-size: 15px; line-height: 1;
+  border: 1px solid var(--vscode-button-border, var(--vscode-widget-border, transparent));
+  background: var(--vscode-button-secondaryBackground); color: var(--vscode-button-secondaryForeground);
+}
+.btn-menu:hover, .btn-menu.activo { background: var(--vscode-button-secondaryHoverBackground); }
+.btn-menu:focus-visible { outline: 2px solid var(--vscode-focusBorder); outline-offset: 2px; }
+.menu {
+  position: absolute; right: 0; top: calc(100% + 6px); z-index: 10; width: min(270px, 100%);
+  display: grid; gap: 6px; padding: 10px 12px;
+  background: var(--vscode-menu-background, var(--vscode-editorWidget-background));
+  color: var(--vscode-menu-foreground, var(--vscode-foreground));
+  border: 1px solid var(--vscode-menu-border, var(--vscode-widget-border, rgb(128 128 128 / .35)));
+  border-radius: 10px; box-shadow: 0 8px 24px rgb(0 0 0 / .28);
+}
+.menu-titulo { font-size: .78em; text-transform: uppercase; letter-spacing: .06em; color: var(--vscode-descriptionForeground); margin-top: 4px; }
+.menu select {
+  font: inherit; padding: 4px 6px; border-radius: 6px;
+  background: var(--vscode-dropdown-background); color: var(--vscode-dropdown-foreground);
+  border: 1px solid var(--vscode-dropdown-border, transparent);
+}
+.menu-opcion { display: flex; gap: 6px; align-items: center; cursor: pointer; font-size: .95em; }
+.menu-item {
+  font: inherit; text-align: left; padding: 5px 8px; border-radius: 6px; cursor: pointer; border: 0;
+  background: transparent; color: inherit;
+}
+.menu-item:hover { background: var(--vscode-menu-selectionBackground, var(--vscode-list-hoverBackground)); color: var(--vscode-menu-selectionForeground, inherit); }
+.menu-item.peligro { color: var(--vscode-errorForeground, var(--bajo)); }
+.menu select:focus-visible, .menu-item:focus-visible, .menu-opcion input:focus-visible { outline: 2px solid var(--vscode-focusBorder); outline-offset: 1px; }
+.menu-acerca { margin: 4px 0 0; font-size: .8em; color: var(--vscode-descriptionForeground); border-top: 1px solid var(--vscode-widget-border, rgb(128 128 128 / .25)); padding-top: 6px; }
 
 .indicadores { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
-.indicadores li { display: grid; grid-template-columns: 6.5em 1fr; align-items: center; gap: 8px; }
+.indicadores li { display: grid; grid-template-columns: 7.5em 1fr; align-items: center; gap: 8px; }
+.indicadores span { overflow: hidden; text-overflow: ellipsis; }
 .indicadores span { font-size: .92em; white-space: nowrap; }
 .indicadores i { height: 9px; border-radius: 99px; background: var(--vscode-input-background, rgb(128 128 128 / .2)); overflow: hidden; border: 1px solid var(--vscode-widget-border, transparent); }
 .indicadores b { display: block; height: 100%; width: 0; background: var(--ok); border-radius: inherit; transition: width .5s, background .5s; }
@@ -109,7 +143,7 @@ body.noche .flotar { animation-duration: 6s; }
 .limites { display: grid; gap: 7px; }
 .limites h2 { margin: 0; font-size: .8em; text-transform: uppercase; letter-spacing: .06em; color: var(--vscode-descriptionForeground); display: flex; justify-content: space-between; }
 .limites h2 small { font-size: 1em; text-transform: none; letter-spacing: 0; }
-.limites .indicadores li { grid-template-columns: 6.5em 1fr auto; }
+.limites .indicadores li { grid-template-columns: 7.5em 1fr auto; }
 .limites em { font-style: normal; font-size: .85em; font-variant-numeric: tabular-nums; color: var(--vscode-descriptionForeground); white-space: nowrap; }
 .limites .indicadores b { background: var(--naranja); }
 .limites .indicadores b.medio { background: var(--medio); }
@@ -141,5 +175,58 @@ body.panico .flotar { animation: temblar .25s linear infinite; }
 .datos { margin: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; text-align: center; }
 .datos dt { font-size: .75em; text-transform: uppercase; letter-spacing: .06em; color: var(--vscode-descriptionForeground); }
 .datos dd { margin: 2px 0 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+/* ---- Trabajando: laptop, rayos que giran, ojos en la pantalla ---- */
+.lap-tapa { fill: #3b3f4a; }
+.lap-base { fill: #6b707c; }
+.lap-logo { fill: var(--galleta); animation: latido 1.2s ease-in-out infinite; }
+@keyframes latido { 50% { opacity: .45; } }
+body.trabajando #rayos { animation: girar 2.6s linear infinite; transform-box: view-box; transform-origin: 100px 112px; }
+@keyframes girar { to { transform: rotate(360deg); } }
+body.trabajando .flotar { animation: tipear .38s ease-in-out infinite; }
+@keyframes tipear { 50% { transform: translateY(-2px); } }
+body.trabajando #ojos { transform: translateY(4px); }
+
+.tarea {
+  position: absolute; left: 8px; right: 8px; bottom: 8px; z-index: 3;
+  display: flex; gap: 6px; align-items: center; justify-content: center;
+  background: rgb(43 24 16 / .78); color: #fff; border-radius: 10px;
+  padding: 4px 8px; font-size: 11.5px; font-weight: 600;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.tarea #tareaTexto { overflow: hidden; text-overflow: ellipsis; }
+.tarea #tareaTexto::after { content: ''; animation: puntos 1.2s steps(4) infinite; }
+@keyframes puntos { 0% { content: ''; } 25% { content: '.'; } 50% { content: '..'; } 75% { content: '...'; } }
+
+.codigo {
+  position: absolute; top: 70%; font: 700 11px var(--vscode-editor-font-family, monospace);
+  color: var(--naranja-osc); pointer-events: none; opacity: 0;
+  animation: sube 1.3s ease-out forwards;
+}
+body.noche .codigo { color: #c9c2ff; }
+
+/* ---- Minis: un mini Tokengotchi por cada agente ---- */
+.minis { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+.mini {
+  position: absolute; width: 17%; aspect-ratio: 1; transform: translate(-50%, -50%);
+  transition: left .6s cubic-bezier(.3, 1.4, .5, 1), top .6s cubic-bezier(.3, 1.4, .5, 1), transform .6s ease, opacity .5s;
+  pointer-events: auto;
+}
+.mini svg { width: 100%; height: 100%; display: block; filter: hue-rotate(var(--tono, 0deg)); overflow: visible; }
+.mini svg { animation: flotar-mini 1.6s ease-in-out infinite; animation-delay: var(--retraso, 0s); }
+.mini .mini-rayos { animation: girar 3.5s linear infinite; transform-box: view-box; transform-origin: 30px 31px; }
+@keyframes flotar-mini { 50% { transform: translateY(-3px); } }
+.mini.naciendo, .mini.volviendo { left: 50% !important; top: 56% !important; transform: translate(-50%, -50%) scale(.15); opacity: 0; }
+.mini.paso svg { animation: salto-mini .4s ease; }
+@keyframes salto-mini { 40% { transform: translateY(-8px) scale(1.08); } }
+.trazo-mini { fill: none; stroke: var(--tinta); stroke-width: 2.2; stroke-linecap: round; }
+.mini-herr { position: absolute; right: -4px; top: -6px; font-size: 11px; line-height: 1; }
+.mini-nombre {
+  position: absolute; left: 50%; top: 96%; transform: translateX(-50%);
+  font-size: 9px; font-weight: 700; color: var(--tinta); background: rgb(255 255 255 / .75);
+  padding: 0 4px; border-radius: 6px; white-space: nowrap; max-width: 90px; overflow: hidden; text-overflow: ellipsis;
+}
+
+.version { text-align: center; font-size: .75em; color: var(--vscode-descriptionForeground); opacity: .8; font-variant-numeric: tabular-nums; }
 
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

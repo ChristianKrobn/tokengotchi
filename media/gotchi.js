@@ -1,8 +1,19 @@
 // Lado de la vista: dibuja a la mascota y le manda las acciones a la extensión.
+// Los textos llegan en el JSON #textos (idioma elegido, con el español de base).
 (function () {
   const vscode = acquireVsCodeApi();
   const $ = (id) => document.getElementById(id);
   const NS = 'http://www.w3.org/2000/svg';
+
+  let T = {};
+  try { T = JSON.parse($('textos').textContent); } catch { T = {}; }
+  const obtener = (clave) => clave.split('.').reduce((o, k) => (o == null ? undefined : o[k]), T);
+  const t = (clave, vars) => {
+    let v = obtener(clave);
+    if (v === undefined) return clave;
+    if (Array.isArray(v)) v = v[0];
+    return String(v).replace(/\{([a-zA-Z]+)\}/g, (m, k) => (vars && k in vars ? String(vars[k]) : m));
+  };
 
   const BOCA = {
     feliz: 'M88 130 q12 10 24 0',
@@ -40,7 +51,7 @@
     ultimo = m;
     const e = m.estado;
     $('nombre').textContent = m.etapa.nombre;
-    $('animo').textContent = m.animo;
+    $('animo').textContent = m.animoTexto;
     for (const k of ['saciedad', 'felicidad', 'energia', 'limpieza']) {
       const b = $('b-' + k);
       b.style.width = Math.round(e[k]) + '%';
@@ -49,8 +60,9 @@
     $('galletas').textContent = e.galletas;
     $('edad').textContent = edad(Date.now() - e.nacimiento);
     const prox = m.etapas.find((et) => et.desde > e.galletas);
-    $('proxima').textContent = prox ? `${prox.nombre} en ${prox.desde - e.galletas} 🍪` : 'Ya es grande';
+    $('proxima').textContent = prox ? t('ui.datos.proximaEn', { etapa: prox.nombre, n: prox.desde - e.galletas }) : t('ui.datos.yaGrande');
     $('tokens').textContent = m.tokensHoy;
+    $('tokensRotulo').title = m.modo === 'tokens' ? t('ui.datos.tokensAyudaTokens') : t('ui.datos.tokensAyudaTiempo');
 
     const lim = m.limites;
     $('limitesLista').hidden = !lim;
@@ -60,21 +72,22 @@
       const b = $(id);
       b.style.width = v ? Math.round(v.pct) + '%' : '0';
       b.className = !v ? '' : v.pct >= 85 ? 'bajo' : v.pct >= 60 ? 'medio' : '';
-      $(id + '-txt').textContent = v ? `${Math.round(v.pct)}%` + (v.renueva ? ` · ${v.renueva}` : '') : 's/d';
+      $(id + '-txt').textContent = v ? `${Math.round(v.pct)}%` + (v.renueva ? ` · ${v.renueva}` : '') : t('ui.limites.sd');
     }
-    $('limitesEdad').textContent = lim && lim.antiguedad ? `dato de ${lim.antiguedad}` : '% usado';
-    const panico = m.animo === 'En pánico' || m.animo === 'Sin pilas (límite)';
-    document.body.classList.toggle('panico', panico && !e.durmiendo);
-    $('tokensRotulo').title = m.modo === 'tokens'
-      ? 'Tokens que usó Claude Code hoy. Cuantos más usa, más se cansa.'
-      : 'Modo tiempo: los tokens se muestran pero no lo cansan.';
+    $('limitesEdad').textContent = lim && lim.antiguedad ? t('ui.limites.datoDe', { edad: lim.antiguedad }) : t('ui.limites.pctUsado');
+    document.body.classList.toggle('panico', (m.animo === 'panico' || m.animo === 'sinPilas') && !e.durmiendo);
 
     $('escala').setAttribute('transform', `translate(100 112) scale(${m.etapa.escala}) translate(-100 -112)`);
     $('corona').classList.toggle('oculto', !m.etapa.corona);
 
-    const btnDormir = $('btn-dormir');
-    btnDormir.textContent = e.durmiendo ? '☀️ Despertar' : '💤 Dormir';
+    $('btn-dormir').textContent = e.durmiendo ? t('ui.botones.despertar') : t('ui.botones.dormir');
     document.body.classList.toggle('noche', e.durmiendo);
+
+    // El menú refleja los ajustes actuales.
+    const sel = $('sel-idioma');
+    if (sel && m.idioma && sel.value !== m.idioma) sel.value = m.idioma;
+    const radio = $(m.modo === 'tiempo' ? 'modo-tiempo' : 'modo-tokens');
+    if (radio) radio.checked = true;
 
     // Migas según la limpieza.
     const migas = $('migas');
@@ -94,7 +107,7 @@
   }
 
   function cara(e, forzada) {
-    const estres = ultimo && ['Estresado', 'En pánico', 'Sin pilas (límite)'].includes(ultimo.animo);
+    const estres = !!(ultimo && ultimo.estres);
     const triste = e.felicidad < 30 || e.saciedad < 25 || estres;
     const modo = forzada || (e.durmiendo ? 'dormida' : triste ? 'triste' : 'feliz');
     $('ojos').classList.toggle('oculto', modo === 'dormida' || modo === 'contenta');
@@ -108,10 +121,10 @@
 
   function edad(ms) {
     const min = Math.floor(ms / 60000);
-    if (min < 60) return `${min} min`;
+    if (min < 60) return t('ui.edad.minutos', { m: min });
     const h = Math.floor(min / 60);
-    if (h < 24) return `${h} h ${min % 60} min`;
-    return `${Math.floor(h / 24)} d ${h % 24} h`;
+    if (h < 24) return t('ui.edad.horas', { h, m: min % 60 });
+    return t('ui.edad.dias', { d: Math.floor(h / 24), h: h % 24 });
   }
 
   let timerGlobo;
@@ -146,9 +159,9 @@
   }
 
   function reaccionar(r) {
-    const e = ultimo ? ultimo.estado : null;
+    if (!ultimo) { decir(r.msg); return; }
     animando = true;
-    const terminar = (ms) => setTimeout(() => { animando = false; if (e) cara(ultimo.estado); }, ms);
+    const terminar = (ms) => setTimeout(() => { animando = false; cara(ultimo.estado); }, ms);
 
     switch (r.anim) {
       case 'comer': {
@@ -173,20 +186,164 @@
         efecto(['✨', '🫧'], 5); animar('mimo', 600); break;
       case 'crecer':
         cara(ultimo.estado, 'contenta'); animar('crecer', 1200); efecto(['🎉', '✨', '⭐'], 7); break;
-      case 'dormir':
-        break;
-      case 'no':
-        animar('no', 500); break;
+      case 'absorber':
+        cara(ultimo.estado, 'contenta'); animar('comer', 500); efecto(['✨', '📦'], 4); break;
       case 'agotado':
         cara(ultimo.estado, 'triste'); $('gota').classList.remove('oculto');
         animar('agotado', 1200); efecto(['💦', '😮‍💨'], 3); break;
+      case 'no':
+        animar('no', 500); break;
+      default:
     }
     decir(r.msg);
     terminar(1000);
   }
 
+  // ---- Actividad en vivo de Claude Code ----
+
+  const ICONOS = {
+    Bash: '💻', PowerShell: '💻', Read: '📖', Edit: '✏️', Write: '📝', NotebookEdit: '📝',
+    Grep: '🔎', Glob: '🔎', WebSearch: '🌐', WebFetch: '🌐', Agent: '🤖', Task: '🤖',
+    TodoWrite: '📋', Skill: '🧩', ToolSearch: '🧰', Artifact: '🖼️', AskUserQuestion: '❓',
+    '(pensando)': '💭', '(escribiendo)': '✍️', '(leyendo)': '👀',
+  };
+  function infoHerramienta(nombre) {
+    const H = T.herramientas || {};
+    if (!nombre) return ['🤖', H.esperando || ''];
+    const clave = nombre.replace(/^\((.*)\)$/, '$1'); // "(pensando)" -> "pensando"
+    if (H[clave]) return [ICONOS[nombre] || '🔧', H[clave]];
+    const corto = nombre.startsWith('mcp__') ? nombre.split('__').pop() : nombre;
+    return [nombre.startsWith('mcp__') ? '🔌' : '🔧', t('herramientas.otra', { n: corto })];
+  }
+
+  // Lugares de los minis dentro de la pantalla (% del ancho y alto).
+  const LUGARES = [[15, 72], [85, 72], [12, 45], [88, 45], [30, 82], [70, 82], [20, 21], [80, 21]];
+  const TONOS = [0, -28, 30, 55, -50, 80, -80, 110];
+  const minis = new Map(); // id -> { el, lugar, pasos }
+  let trabajando = false;
+
+  function tonoDe(texto) {
+    let h = 0;
+    for (const c of String(texto)) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+    return TONOS[h % TONOS.length];
+  }
+
+  // Lo que se lee debajo del mini: la descripción corta del agente, o su tipo.
+  function rotuloMini(a) {
+    const d = String(a.descripcion || '').trim();
+    if (d && d.length <= 22) return d;
+    return String(a.tipo || 'agente').split(':').pop();
+  }
+
+  function crearMini(a) {
+    const usados = new Set([...minis.values()].map((m) => m.lugar));
+    let lugar = 0;
+    while (usados.has(lugar) && lugar < LUGARES.length - 1) lugar++;
+    const el = document.createElement('div');
+    el.className = 'mini naciendo';
+    el.innerHTML = '<svg viewBox="0 0 60 60" aria-hidden="true"><g class="mini-rayos"></g>'
+      + '<circle cx="30" cy="31" r="15" class="piel"/>'
+      + '<ellipse cx="25" cy="29" rx="2.6" ry="3.3" class="tinta"/><ellipse cx="35" cy="29" rx="2.6" ry="3.3" class="tinta"/>'
+      + '<path d="M26 36 q4 3 8 0" class="trazo-mini"/></svg>'
+      + '<span class="mini-herr"></span><span class="mini-nombre"></span>';
+    const rayosMini = el.querySelector('.mini-rayos');
+    for (let i = 0; i < 8; i++) {
+      const r = document.createElementNS(NS, 'rect');
+      r.setAttribute('x', '27'); r.setAttribute('y', '8'); r.setAttribute('width', '6'); r.setAttribute('height', '14'); r.setAttribute('rx', '3');
+      r.setAttribute('class', 'piel');
+      r.setAttribute('transform', `rotate(${i * 45} 30 31)`);
+      rayosMini.appendChild(r);
+    }
+    const [x, y] = LUGARES[lugar];
+    el.style.left = x + '%';
+    el.style.top = y + '%';
+    el.style.setProperty('--tono', tonoDe(a.descripcion || a.tipo) + 'deg');
+    el.style.setProperty('--retraso', (Math.random() * 1.5).toFixed(2) + 's');
+    el.querySelector('.mini-nombre').textContent = rotuloMini(a);
+    el.title = a.descripcion ? `${a.tipo}: ${a.descripcion}` : String(a.tipo);
+    $('minis').appendChild(el);
+    // Nace en el centro (dentro de la mascota) y sale hacia su lugar.
+    requestAnimationFrame(() => requestAnimationFrame(() => el.classList.remove('naciendo')));
+    efecto(['✨'], 2);
+    return { el, lugar, pasos: -1 };
+  }
+
+  function volverMini(id) {
+    const m = minis.get(id);
+    if (!m) return;
+    minis.delete(id);
+    m.el.classList.add('volviendo'); // vuela al centro y se funde con la mascota
+    setTimeout(() => m.el.remove(), 700);
+  }
+
+  function pintarActividad(a) {
+    trabajando = !!a.trabajando;
+    document.body.classList.toggle('trabajando', trabajando);
+    $('laptop').classList.toggle('oculto', !trabajando);
+
+    const tarea = $('tarea');
+    tarea.hidden = !trabajando;
+    if (trabajando) {
+      const [icono, texto] = infoHerramienta(a.herramienta);
+      $('tareaIcono').textContent = icono;
+      const n = a.agentes.length;
+      const cuenta = n ? t(n === 1 ? 'ui.minis.uno' : 'ui.minis.varios', { n }) : '';
+      $('tareaTexto').textContent = texto + (cuenta ? ` · ${cuenta}` : '');
+    }
+
+    const vivos = new Set(a.agentes.map((x) => x.id));
+    for (const id of [...minis.keys()]) if (!vivos.has(id)) volverMini(id);
+    for (const ag of a.agentes) {
+      let m = minis.get(ag.id);
+      if (!m) { m = crearMini(ag); minis.set(ag.id, m); }
+      const [icono] = infoHerramienta(ag.herramienta || '(pensando)');
+      m.el.querySelector('.mini-herr').textContent = icono;
+      if (ag.pasos !== m.pasos) {
+        m.pasos = ag.pasos;
+        m.el.classList.remove('paso'); void m.el.offsetWidth; m.el.classList.add('paso');
+      }
+    }
+    if (ultimo && !animando) cara(ultimo.estado);
+  }
+
+  // Mientras trabaja, salen "chispas de código" de la laptop.
+  const CODIGO = ['{ }', '</>', ';', '01', '=>', '()', '#', '✓'];
+  setInterval(() => {
+    if (!trabajando || document.hidden) return;
+    const s = document.createElement('span');
+    s.className = 'codigo';
+    s.textContent = CODIGO[Math.floor(Math.random() * CODIGO.length)];
+    s.style.left = 38 + Math.random() * 24 + '%';
+    s.style.setProperty('--dx', Math.random() * 50 - 25 + 'px');
+    $('efectos').appendChild(s);
+    setTimeout(() => s.remove(), 1400);
+  }, 650);
+
+  // ---- Menú ☰ ----
+
+  const menu = $('menu');
+  const btnMenu = $('btn-menu');
+  function abrirMenu(abrir) {
+    menu.hidden = !abrir;
+    btnMenu.setAttribute('aria-expanded', String(abrir));
+    btnMenu.classList.toggle('activo', abrir);
+    if (abrir) $('sel-idioma').focus();
+  }
+  btnMenu.addEventListener('click', (ev) => { ev.stopPropagation(); abrirMenu(menu.hidden); });
+  document.addEventListener('click', (ev) => { if (!menu.hidden && !menu.contains(ev.target)) abrirMenu(false); });
+  document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && !menu.hidden) { abrirMenu(false); btnMenu.focus(); } });
+  $('sel-idioma').addEventListener('change', (ev) => vscode.postMessage({ tipo: 'config', clave: 'idioma', valor: ev.target.value }));
+  for (const id of ['modo-tokens', 'modo-tiempo']) {
+    $(id).addEventListener('change', (ev) => { if (ev.target.checked) vscode.postMessage({ tipo: 'config', clave: 'modo', valor: ev.target.value }); });
+  }
+
+  // ---- Botones y mensajes ----
+
   document.querySelectorAll('[data-accion]').forEach((b) =>
-    b.addEventListener('click', () => vscode.postMessage({ tipo: 'accion', accion: b.dataset.accion }))
+    b.addEventListener('click', () => {
+      vscode.postMessage({ tipo: 'accion', accion: b.dataset.accion });
+      if (b.classList.contains('menu-item')) abrirMenu(false);
+    })
   );
   $('bicho').addEventListener('click', () => vscode.postMessage({ tipo: 'accion', accion: 'mimo' }));
 
@@ -194,10 +351,11 @@
     const m = ev.data;
     if (m.tipo === 'estado') pintar(m);
     if (m.tipo === 'reaccion') reaccionar(m);
+    if (m.tipo === 'actividad') pintarActividad(m);
     if (m.tipo === 'consultando') {
       const b = $('btn-usage');
       b.disabled = m.activo;
-      b.textContent = m.activo ? '⏳ Consultando...' : '🔄 Consultar /usage';
+      b.textContent = m.activo ? t('ui.botones.consultando') : t('ui.botones.usage');
     }
   });
 

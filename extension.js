@@ -1,20 +1,25 @@
-// Claudegotchi: mascota virtual estilo tamagotchi para VS Code.
+// Tokengotchi: mascota virtual estilo tamagotchi para VS Code.
 // El estado vive en globalState, así que sigue "viviendo" entre sesiones:
 // al volver a abrir VS Code se descuenta el tiempo que pasó (hasta 48 h).
+// Los textos están en i18n/<idioma>.json (ver idioma.js).
 const vscode = require('vscode');
 const { LectorTokens, carpetaBase } = require('./tokens');
 const { leerLimites, escribirMascota } = require('./limites');
 const { consultarUsage } = require('./usage');
+const { Actividad } = require('./actividad');
+const { Traductor, resolver, disponibles } = require('./idioma');
 
-const CLAVE = 'claudegotchi.estado';
-const CLAVE_LECTOR = 'claudegotchi.lector';
+const VERSION = require('./package.json').version;
+const CLAVE = 'tokengotchi.estado';
+const CLAVE_LECTOR = 'tokengotchi.lector';
 const HORA = 3600 * 1000;
 const TICK_MS = 20 * 1000;
+const RAPIDO_MS = 1500; // lectura de las transcripciones activas, para seguir a Claude en vivo
 
 // En modo "tokens", el paso del tiempo pesa poco: lo que cansa es el laburo.
 const FACTOR_TIEMPO = { tokens: 0.25, tiempo: 1 };
 
-// Cuánto baja cada atributo por cada "punto" de tokens (ver claudegotchi.tokensPorPunto).
+// Cuánto baja cada atributo por cada "punto" de tokens (ver tokengotchi.tokensPorPunto).
 const DESGASTE_TOKENS = { energia: 1, saciedad: 0.66, felicidad: 0.5 };
 
 // Cuánto cambia cada indicador por hora (0 a 100).
@@ -27,40 +32,14 @@ const RITMO = {
 };
 
 const ETAPAS = [
-  { desde: 0, nombre: 'Chispita', escala: 0.62 },
-  { desde: 10, nombre: 'Chispa', escala: 0.8 },
-  { desde: 40, nombre: 'Claude', escala: 0.95 },
-  { desde: 100, nombre: 'Gran Claude', escala: 1.05, corona: true },
+  { id: 'bebe', desde: 0, escala: 0.62 },
+  { id: 'novato', desde: 10, escala: 0.8 },
+  { id: 'campeon', desde: 40, escala: 0.95 },
+  { id: 'mega', desde: 100, escala: 1.05, corona: true },
 ];
 
-const FRASES = {
-  galleta: [
-    '¡Ñam! Crocante y rica 🍪',
-    '¿Con chips de chocolate? Sos un genio',
-    'Con esto le encuentro el bug a cualquiera',
-    'Bueno, si insistís... otra',
-    'Galleta recibida, señal 5 barras 📶',
-    'Me diste energía para leer otro log',
-    'Che, qué buena onda',
-  ],
-  lleno: ['No me entra más 😵', 'Pará, que exploto', 'Guardala para después'],
-  jugar: ['¡Wiii! 🎈', '¡Otra vez, otra vez!', 'Te gané, je', '¡Qué divertido!'],
-  cansado: ['Estoy fundido... dejame dormir 😴', 'No me dan las pilas'],
-  dormir: ['Buenas noches... 💤', 'Zzz...'],
-  despertar: ['¡Buen día! ☀️', 'Ya cargué las pilas'],
-  limpiar: ['¡Impecable! ✨', 'Chau migas', 'Qué fresquito'],
-  yaLimpio: ['Ya estoy limpito'],
-  mimo: ['Jeje ❤️', '¡Cosquillas!', 'Te quiero', '☺️'],
-  durmiendo: ['Shh... está durmiendo 💤'],
-  guardar: ['¡Bien ahí, guardaste! 💾', 'Me encanta verte programar'],
-  crecer: ['¡Crecí! Ahora soy {etapa} 🎉'],
-  laburo: ['Uf, {n} tokens de laburo 😮‍💨', 'Cuánto pensé... {n} tokens', 'Me exprimiste: {n} tokens 💦'],
-  agotado: ['Ya no doy más... {n} tokens 🥵', 'Necesito una galleta urgente'],
-  despertado: ['¡Me despertaste para laburar! 😫'],
-  renovado: ['¡Se renovó la sesión! Pilas nuevas ⚡', '¡Sesión nueva, a full! 🔋'],
-  estres: ['Ya usaste el {p}% de la sesión... me estoy poniendo nervioso 😬'],
-  panico: ['¡{p}% de la sesión! ¡Pánico! 😱', 'Queda poquito de la sesión... 😰'],
-};
+const ANIMOS_MAL = ['hambre', 'triste', 'sueno', 'migas'];
+const ANIMOS_ESTRES = ['estresado', 'panico', 'sinPilas'];
 
 function formatoTokens(n) {
   if (n >= 1e6) return (n / 1e6).toFixed(1).replace('.0', '') + 'M';
@@ -68,8 +47,10 @@ function formatoTokens(n) {
   return String(Math.round(n));
 }
 
-const azar = (lista) => lista[Math.floor(Math.random() * lista.length)];
 const limitar = (n) => Math.max(0, Math.min(100, n));
+
+// Nombre corto para mostrar un tipo de agente ("context7-plugin:docs-researcher" -> "docs-researcher").
+const nombreAgente = (t) => String(t || 'agente').split(':').pop();
 
 function estadoNuevo() {
   const ahora = Date.now();
@@ -89,28 +70,29 @@ function estadoNuevo() {
   };
 }
 
+// Las funciones de lógica devuelven reacciones { frase, anim, vars }:
+// "frase" es la clave en i18n (frases.<clave>), la mascota la traduce al mostrarla.
+
 // Descuenta atributos según los tokens que usó Claude Code.
-// uso = { esfuerzo, crudos, mensajes } (ver tokens.js). Devuelve una reacción o null.
-// presion (0 a 100): el mayor % usado entre la sesión de 5 h y la semana.
-// Cuanto más cerca del límite, más tristeza le da cada token.
+// uso = { esfuerzo, crudos } (ver tokens.js). presion (0 a 100): el mayor % usado
+// entre la sesión de 5 h y la semana; cuanto más cerca del límite, más tristeza.
 function aplicarTokens(e, uso, tokensPorPunto, presion = 0) {
   if (!uso || uso.esfuerzo <= 0) return null;
   e.tokensHoy += uso.crudos;
   e.tokensTotal += uso.crudos;
   const puntos = Math.min(60, uso.esfuerzo / Math.max(1000, tokensPorPunto));
-  // Trabajar cansado, o cerca del límite, pone más triste.
   const tristeza = DESGASTE_TOKENS.felicidad * (e.energia < 20 ? 2 : 1) * (1 + presion / 100);
   e.energia = limitar(e.energia - puntos * DESGASTE_TOKENS.energia);
   e.saciedad = limitar(e.saciedad - puntos * DESGASTE_TOKENS.saciedad);
   e.felicidad = limitar(e.felicidad - puntos * tristeza);
 
-  const n = formatoTokens(uso.crudos);
+  const vars = { n: formatoTokens(uso.crudos) };
   if (e.durmiendo && puntos >= 1) {
     e.durmiendo = false;
-    return { msg: azar(FRASES.despertado), anim: 'no' };
+    return { frase: 'despertado', anim: 'no', vars };
   }
-  if (e.energia < 15) return { msg: azar(FRASES.agotado).replace('{n}', n), anim: 'agotado' };
-  if (puntos >= 3) return { msg: azar(FRASES.laburo).replace('{n}', n), anim: 'agotado' };
+  if (e.energia < 15) return { frase: 'agotado', anim: 'agotado', vars };
+  if (puntos >= 3) return { frase: 'laburo', anim: 'agotado', vars };
   return null;
 }
 
@@ -118,25 +100,27 @@ function etapaDe(e) {
   return ETAPAS.filter((et) => e.galletas >= et.desde).pop();
 }
 
+// Devuelve la clave del ánimo (animo.<clave> en i18n).
 function animoDe(e, lim) {
-  if (e.durmiendo) return 'Durmiendo';
+  if (e.durmiendo) return 'durmiendo';
   const cinco = lim && lim.cinco ? lim.cinco.pct : 0;
   const semana = lim && lim.semana ? lim.semana.pct : 0;
-  if (cinco >= 100 || semana >= 100) return 'Sin pilas (límite)';
-  if (cinco >= 85 || semana >= 90) return 'En pánico';
-  if (cinco >= 60 || semana >= 75) return 'Estresado';
-  if (e.saciedad < 25) return 'Con hambre';
-  if (e.energia < 20) return 'Con sueño';
-  if (e.limpieza < 30) return 'Lleno de migas';
-  if (e.felicidad < 30) return 'Triste';
+  if (cinco >= 100 || semana >= 100) return 'sinPilas';
+  if (cinco >= 85 || semana >= 90) return 'panico';
+  if (cinco >= 60 || semana >= 75) return 'estresado';
+  if (e.saciedad < 25) return 'hambre';
+  if (e.energia < 20) return 'sueno';
+  if (e.limpieza < 30) return 'migas';
+  if (e.felicidad < 30) return 'triste';
   const promedio = (e.saciedad + e.felicidad + e.energia + e.limpieza) / 4;
-  if (promedio > 80) return 'Feliz de la vida';
-  return 'Tranqui';
+  if (promedio > 80) return 'feliz';
+  return 'tranqui';
 }
 
 // Avanza el reloj de la mascota hasta "ahora".
 // factor < 1 hace que el tiempo desgaste menos (modo tokens). Dormir recupera igual.
-function avanzar(e, ahora = Date.now(), factor = 1) {
+// energiaPorTiempo = false (modo tokens): estar despierto no gasta energía; solo los tokens.
+function avanzar(e, ahora = Date.now(), factor = 1, energiaPorTiempo = true) {
   const h = Math.min(Math.max(0, (ahora - e.ultimo) / HORA), 48);
   const hd = h * factor;
   e.saciedad = limitar(e.saciedad + RITMO.saciedad * hd);
@@ -145,7 +129,8 @@ function avanzar(e, ahora = Date.now(), factor = 1) {
   if (e.saciedad < 25) tristeza += 5;
   if (e.limpieza < 30) tristeza += 4;
   e.felicidad = limitar(e.felicidad - tristeza * hd);
-  e.energia = limitar(e.energia + (e.durmiendo ? RITMO.energiaDormido * h : RITMO.energiaDespierto * hd));
+  const gastoDespierto = energiaPorTiempo ? RITMO.energiaDespierto * hd : 0;
+  e.energia = limitar(e.energia + (e.durmiendo ? RITMO.energiaDormido * h : gastoDespierto));
   const hoy = new Date(ahora).toDateString();
   if (e.diaTokens !== hoy) { e.diaTokens = hoy; e.tokensHoy = 0; }
   if (e.durmiendo && e.energia >= 100) e.durmiendo = false; // se despierta solo
@@ -154,66 +139,68 @@ function avanzar(e, ahora = Date.now(), factor = 1) {
 }
 
 // Aplica una acción y devuelve la reacción para mostrar.
-function hacer(e, accion) {
-  const antes = etapaDe(e).nombre;
+// modo 'tokens': la energía solo la gastan los tokens (jugar no cansa).
+// modo 'tiempo': tamagotchi clásico, jugar cansa.
+function hacer(e, accion, modo = 'tiempo') {
+  const antes = etapaDe(e).id;
   let r;
   if (e.durmiendo && accion !== 'dormir' && accion !== 'limpiar') {
-    r = { msg: azar(FRASES.durmiendo), anim: 'no' };
+    r = { frase: 'durmiendo', anim: 'no' };
   } else {
     switch (accion) {
       case 'galleta':
         if (e.saciedad >= 95) {
           e.felicidad = limitar(e.felicidad - 5);
-          r = { msg: azar(FRASES.lleno), anim: 'no' };
+          r = { frase: 'lleno', anim: 'no' };
         } else {
           e.saciedad = limitar(e.saciedad + 18);
           e.felicidad = limitar(e.felicidad + 6);
           e.limpieza = limitar(e.limpieza - 7);
           e.galletas += 1;
-          r = { msg: azar(FRASES.galleta), anim: 'comer' };
+          r = { frase: 'galleta', anim: 'comer' };
         }
         break;
       case 'jugar':
         if (e.energia < 15) {
-          r = { msg: azar(FRASES.cansado), anim: 'no' };
+          r = { frase: 'cansado', anim: 'no' };
         } else {
           e.felicidad = limitar(e.felicidad + 15);
-          e.energia = limitar(e.energia - 12);
-          e.saciedad = limitar(e.saciedad - 6);
-          r = { msg: azar(FRASES.jugar), anim: 'saltar' };
+          if (modo === 'tiempo') {
+            e.energia = limitar(e.energia - 12);
+            e.saciedad = limitar(e.saciedad - 6);
+          } else {
+            e.saciedad = limitar(e.saciedad - 3);
+          }
+          r = { frase: 'jugar', anim: 'saltar' };
         }
         break;
       case 'dormir':
         e.durmiendo = !e.durmiendo;
-        r = e.durmiendo
-          ? { msg: azar(FRASES.dormir), anim: 'dormir' }
-          : { msg: azar(FRASES.despertar), anim: 'saltar' };
+        r = e.durmiendo ? { frase: 'dormir', anim: 'dormir' } : { frase: 'despertar', anim: 'saltar' };
         break;
       case 'limpiar':
         if (e.limpieza >= 90) {
-          r = { msg: azar(FRASES.yaLimpio), anim: 'limpiar' };
+          r = { frase: 'yaLimpio', anim: 'limpiar' };
         } else {
           e.limpieza = 100;
           e.felicidad = limitar(e.felicidad + 3);
-          r = { msg: azar(FRASES.limpiar), anim: 'limpiar' };
+          r = { frase: 'limpiar', anim: 'limpiar' };
         }
         break;
       case 'mimo':
         e.felicidad = limitar(e.felicidad + 2);
-        r = { msg: azar(FRASES.mimo), anim: 'mimo' };
+        r = { frase: 'mimo', anim: 'mimo' };
         break;
       case 'guardar':
         e.felicidad = limitar(e.felicidad + 2);
-        r = { msg: azar(FRASES.guardar), anim: 'mimo' };
+        r = { frase: 'guardar', anim: 'mimo' };
         break;
       default:
-        r = { msg: '', anim: '' };
+        r = { frase: '', anim: '' };
     }
   }
-  const despues = etapaDe(e).nombre;
-  if (despues !== antes) {
-    r = { msg: FRASES.crecer[0].replace('{etapa}', despues), anim: 'crecer' };
-  }
+  const despues = etapaDe(e).id;
+  if (despues !== antes) r = { frase: 'crecer', anim: 'crecer', vars: { etapaId: despues } };
   return r;
 }
 
@@ -224,19 +211,36 @@ class Mascota {
     this.ultimoPremioGuardar = 0;
     this.estado = Object.assign(estadoNuevo(), context.globalState.get(CLAVE) || {});
     this.lector = new LectorTokens(context.globalState.get(CLAVE_LECTOR));
+    this.actividad = new Actividad();
     this.limites = null;
-    avanzar(this.estado, Date.now(), this.factorTiempo());
+    this.barraBase = '';
+    this.ultimoAgotado = 0;
+    this.cargarIdioma();
+    this.avanzarReloj();
     this.guardar();
 
     this.barra = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Right, 100);
-    this.barra.command = 'claudegotchi.abrir';
+    this.barra.command = 'tokengotchi.abrir';
     this.barra.show();
     context.subscriptions.push(this.barra);
 
     const timer = setInterval(() => this.tick(), TICK_MS);
-    context.subscriptions.push({ dispose: () => clearInterval(timer) });
+    const rapido = setInterval(() => this.leerRapido(), RAPIDO_MS);
+    context.subscriptions.push({ dispose: () => { clearInterval(timer); clearInterval(rapido); this.lector.cerrar(); } });
+    this.lector.vigilar(this.base(), () => this.programarLectura());
+
+    context.subscriptions.push(vscode.workspace.onDidChangeConfiguration((ev) => {
+      if (ev.affectsConfiguration('tokengotchi.idioma')) {
+        this.cargarIdioma();
+        if (this.vista) this.dibujarVista();
+        this.refrescar();
+        setTimeout(() => this.mostrar({ frase: 'idioma', anim: 'saltar' }, true), 400);
+      }
+      if (ev.affectsConfiguration('tokengotchi.modo')) this.refrescar();
+    }));
+
     this.actualizarLimites(true);
-    this.leerTokens(); // cuenta lo que se usó con VS Code cerrado
+    this.leerTokens(true); // cuenta lo que se usó con VS Code cerrado
     this.consultando = false;
     this.ultimaConsulta = 0;
     setTimeout(() => this.consultarSiToca(), 5000);
@@ -244,32 +248,203 @@ class Mascota {
     this.refrescar();
   }
 
+  // ---- Idioma ----
+
+  cargarIdioma() {
+    const codigo = resolver(this.config().get('idioma', 'auto'), vscode.env.language);
+    this.i18n = new Traductor(codigo);
+  }
+
+  t(clave, vars) {
+    return this.i18n.t(clave, vars);
+  }
+
+  nombreEtapa(etapa) {
+    return this.t(`etapas.${etapa.id}`);
+  }
+
+  hora(seg, conDia) {
+    if (!seg) return '';
+    const d = new Date(seg * 1000);
+    const hm = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+    const dias = this.i18n.datos.dias || [];
+    return conDia ? `${dias[d.getDay()] || ''} ${hm}`.trim() : hm;
+  }
+
+  antiguedad(ms) {
+    const min = Math.floor(ms / 60000);
+    if (min < 15) return '';
+    if (min < 60) return this.t('ui.antiguedad.minutos', { n: min });
+    const h = Math.floor(min / 60);
+    return h < 24 ? this.t('ui.antiguedad.horas', { n: h }) : this.t('ui.antiguedad.dias', { n: Math.floor(h / 24) });
+  }
+
+  // Los límites con las horas y la antigüedad escritas en el idioma actual.
+  limitesTraducidos() {
+    const l = this.limites;
+    if (!l) return null;
+    const ventana = (v, conDia) => v && {
+      pct: v.pct,
+      renueva: v.resetsAt ? this.hora(v.resetsAt, conDia) : (v.renueva ? this.t('ui.limites.seRenovo') : ''),
+    };
+    return {
+      cinco: ventana(l.cinco, false),
+      semana: ventana(l.semana, true),
+      antiguedad: l.actualizado ? this.antiguedad(Date.now() - l.actualizado) : '',
+    };
+  }
+
+  // ---- Ajustes ----
+
   config() {
-    return vscode.workspace.getConfiguration('claudegotchi');
+    return vscode.workspace.getConfiguration('tokengotchi');
+  }
+
+  modo() {
+    return this.config().get('modo', 'tokens') === 'tiempo' ? 'tiempo' : 'tokens';
   }
 
   factorTiempo() {
-    return FACTOR_TIEMPO[this.config().get('modo', 'tokens')] ?? 1;
+    return FACTOR_TIEMPO[this.modo()] ?? 1;
+  }
+
+  base() {
+    return carpetaBase(this.config().get('carpetaClaude', ''));
+  }
+
+  async cambiarAjuste(clave, valor) {
+    try {
+      await this.config().update(clave, valor, vscode.ConfigurationTarget.Global);
+    } catch (err) {
+      console.error('Tokengotchi: no pude guardar el ajuste', clave, err);
+    }
+  }
+
+  async elegirIdioma() {
+    const actual = this.config().get('idioma', 'auto');
+    const opciones = [{ label: this.t('ui.menu.idiomaAuto'), codigo: 'auto' }]
+      .concat(disponibles().map((i) => ({ label: i.nombre, description: i.codigo, codigo: i.codigo })));
+    for (const o of opciones) if (o.codigo === actual) o.label = '$(check) ' + o.label;
+    const elegido = await vscode.window.showQuickPick(opciones, { placeHolder: this.t('ui.menu.idioma') });
+    if (elegido) this.cambiarAjuste('idioma', elegido.codigo);
+  }
+
+  // ---- Reloj, tokens y actividad ----
+
+  // En modo tokens, estar despierto no gasta energía: eso lo hacen solo los tokens.
+  avanzarReloj() {
+    avanzar(this.estado, Date.now(), this.factorTiempo(), this.modo() === 'tiempo');
   }
 
   guardar() {
     this.context.globalState.update(CLAVE, this.estado);
   }
 
-  leerTokens() {
+  // completo = true: todas las transcripciones (cada 20 s). false: solo las activas (cada 1,5 s).
+  leerTokens(completo) {
     const conf = this.config();
     let uso;
     try {
-      uso = this.lector.leer(carpetaBase(conf.get('carpetaClaude', '')));
+      uso = this.lector.leer(this.base(), completo);
     } catch (err) {
-      console.error('Claudegotchi: no pude leer el uso de tokens', err);
+      console.error('Tokengotchi: no pude leer las transcripciones', err);
       return;
     }
-    this.context.globalState.update(CLAVE_LECTOR, this.lector.exportar());
-    // En modo "tiempo" se sigue leyendo (para no acumular), pero no afecta.
-    if (conf.get('modo', 'tokens') !== 'tokens') return;
-    const r = aplicarTokens(this.estado, uso, conf.get('tokensPorPunto', 40000), this.presion());
-    if (r) this.mostrar(r, true);
+    if (completo) this.context.globalState.update(CLAVE_LECTOR, this.lector.exportar());
+
+    // Tokens: en modo "tiempo" se leen igual (para no acumular), pero no cansan.
+    if (uso.esfuerzo > 0) {
+      if (this.modo() === 'tokens') {
+        const r = aplicarTokens(this.estado, uso, conf.get('tokensPorPunto', 40000), this.presion());
+        // Cada lectura trae poco: solo se muestran despertarse y el agotamiento (cada 3 min).
+        if (r && r.anim === 'no') this.mostrar(r, true);
+        else if (r && this.estado.energia < 15 && Date.now() - this.ultimoAgotado > 180000) {
+          this.ultimoAgotado = Date.now();
+          this.mostrar(r, true);
+        }
+      } else {
+        this.estado.tokensHoy += uso.crudos;
+        this.estado.tokensTotal += uso.crudos;
+      }
+      this.refrescar();
+    }
+
+    // Actividad en vivo: herramientas, agentes, fin del turno.
+    this.reaccionarActividad(this.actividad.procesar(uso.eventos));
+  }
+
+  leerRapido() {
+    this.leerTokens(false);
+    this.reaccionarActividad(this.actividad.vencer());
+  }
+
+  // fs.watch avisa de cambios: se lee enseguida, agrupando avisos seguidos.
+  programarLectura() {
+    if (this.lecturaPendiente) return;
+    this.lecturaPendiente = setTimeout(() => {
+      this.lecturaPendiente = null;
+      this.leerTokens(false);
+    }, 250);
+  }
+
+  // Elige la reacción más importante de la pasada y la muestra.
+  reaccionarActividad(reacciones) {
+    if (reacciones && reacciones.length) {
+      const prioridad = { fin: 6, agenteVuelve: 5, agenteFalla: 5, agenteSale: 4, error: 3, agentePerdido: 2, prompt: 1 };
+      const r = reacciones.slice().sort((a, b) => (prioridad[b.clave] || 0) - (prioridad[a.clave] || 0))[0];
+      const vars = { tipo: nombreAgente(r.tipo) };
+      let reaccion = null;
+      switch (r.clave) {
+        case 'prompt':
+          if (this.estado.durmiendo) {
+            this.estado.durmiendo = false;
+            reaccion = { frase: 'llamado', anim: 'saltar' };
+            this.refrescar();
+          } else reaccion = { frase: 'prompt', anim: 'mimo' };
+          break;
+        case 'agenteSale': reaccion = { frase: 'agenteSale', anim: 'mimo', vars }; break;
+        case 'agenteVuelve': reaccion = { frase: 'agenteVuelve', anim: 'absorber', vars }; break;
+        case 'agenteFalla': reaccion = { frase: 'agenteFalla', anim: 'absorber', vars }; break;
+        case 'agentePerdido': reaccion = { frase: 'agentePerdido', anim: 'no', vars }; break;
+        case 'error': reaccion = { frase: 'error', anim: 'no' }; break;
+        case 'fin': {
+          const puntos = r.esfuerzo / Math.max(1000, this.config().get('tokensPorPunto', 40000));
+          const n = formatoTokens(r.crudos);
+          const pesado = puntos >= 3;
+          let msg = this.i18n.frase(pesado ? 'finPesado' : 'fin', { n });
+          const partes = [];
+          if (r.herramientas) partes.push(this.t(r.herramientas === 1 ? 'resumen.herramienta' : 'resumen.herramientas', { n: r.herramientas }));
+          if (r.agentes) partes.push(this.t(r.agentes === 1 ? 'resumen.mini' : 'resumen.minis', { n: r.agentes }));
+          if (r.crudos && !pesado) partes.push(this.t('resumen.tokens', { n }));
+          if (partes.length) msg += ` (${partes.join(', ')})`;
+          reaccion = { msg, anim: pesado ? 'agotado' : 'saltar' };
+          break;
+        }
+        default:
+      }
+      if (reaccion) this.mostrar(reaccion, true);
+    }
+    if (this.actividad.cambio) {
+      this.actividad.cambio = false;
+      this.enviarActividad();
+    }
+  }
+
+  // Manda la foto de la actividad a la vista (como mucho cada 300 ms).
+  enviarActividad() {
+    if (this.envioPendiente) return;
+    this.envioPendiente = setTimeout(() => {
+      this.envioPendiente = null;
+      const foto = this.actividad.foto();
+      this.pintarBarra(foto);
+      if (this.vista) this.vista.webview.postMessage({ tipo: 'actividad', ...foto });
+    }, 300);
+  }
+
+  pintarBarra(foto = this.actividad.foto()) {
+    const pre = foto.trabajando ? '$(sync~spin) ' : '🍪 ';
+    const minis = foto.agentes.length ? ` $(organization) ${foto.agentes.length}` : '';
+    this.barra.text = pre + this.barraBase + minis;
   }
 
   presion() {
@@ -277,11 +452,8 @@ class Mascota {
     return Math.max(l && l.cinco ? l.cinco.pct : 0, l && l.semana ? l.semana.pct : 0);
   }
 
-  base() {
-    return carpetaBase(this.config().get('carpetaClaude', ''));
-  }
+  // ---- Límites de 5 h y semana ----
 
-  // Lee los % de la sesión de 5 h y de la semana (los deja statusline.js).
   actualizarLimites(inicial) {
     const antes = this.limites;
     this.limites = leerLimites(this.base());
@@ -294,11 +466,11 @@ class Mascota {
     if (pctAntes >= 30 && pct <= pctAntes - 25) {
       this.estado.energia = limitar(this.estado.energia + 30);
       this.estado.felicidad = limitar(this.estado.felicidad + 10);
-      this.mostrar({ msg: azar(FRASES.renovado), anim: 'saltar' }, true);
+      this.mostrar({ frase: 'renovado', anim: 'saltar' }, true);
     } else if (pctAntes < 85 && pct >= 85) {
-      this.mostrar({ msg: azar(FRASES.panico).replace('{p}', Math.round(pct)), anim: 'agotado' }, true);
+      this.mostrar({ frase: 'panico', anim: 'agotado', vars: { p: Math.round(pct) } }, true);
     } else if (pctAntes < 60 && pct >= 60) {
-      this.mostrar({ msg: azar(FRASES.estres).replace('{p}', Math.round(pct)), anim: 'no' }, true);
+      this.mostrar({ frase: 'estres', anim: 'no', vars: { p: Math.round(pct) } }, true);
     }
   }
 
@@ -314,12 +486,18 @@ class Mascota {
       this.refrescar();
       if (manual) {
         const l = this.limites;
-        const txt = l ? `Sesión ${l.cinco ? Math.round(l.cinco.pct) + '%' : 's/d'} · semana ${l.semana ? Math.round(l.semana.pct) + '%' : 's/d'}` : 'listo';
-        this.mostrar({ msg: `Me fijé: ${txt} 📊`, anim: 'mimo' }, true);
+        const sd = this.t('ui.limites.sd');
+        const c = l && l.cinco ? Math.round(l.cinco.pct) + '%' : sd;
+        const s = l && l.semana ? Math.round(l.semana.pct) + '%' : sd;
+        this.mostrar({ frase: 'consulta', anim: 'mimo', vars: { c, s } }, true);
       }
     } catch (err) {
-      console.error('Claudegotchi: /usage falló', err);
-      if (manual) vscode.window.showWarningMessage(`Claudegotchi: no pude consultar /usage: ${err.message}`);
+      console.error('Tokengotchi: /usage falló', err);
+      if (manual) {
+        const motivo = err.codigo === 'sinClaude' ? this.t('avisos.usageSinClaude')
+          : err.codigo === 'sinDatos' ? this.t('avisos.usageSinDatos') : err.message;
+        vscode.window.showWarningMessage(this.t('avisos.usageFallo', { e: motivo + (err.detalle ? ` (${err.detalle})` : '') }));
+      }
     } finally {
       this.consultando = false;
       if (this.vista) this.vista.webview.postMessage({ tipo: 'consultando', activo: false });
@@ -335,97 +513,129 @@ class Mascota {
   }
 
   tick() {
-    avanzar(this.estado, Date.now(), this.factorTiempo());
+    this.avanzarReloj();
     this.consultarSiToca();
     this.actualizarLimites();
-    this.leerTokens();
+    this.leerTokens(true);
     this.guardar();
     this.refrescar();
     this.revisarAvisos();
   }
 
+  // ---- Acciones ----
+
   accion(nombre) {
-    avanzar(this.estado, Date.now(), this.factorTiempo());
-    const r = hacer(this.estado, nombre);
+    this.avanzarReloj();
+    const r = hacer(this.estado, nombre, this.modo());
     this.guardar();
     this.refrescar();
     this.mostrar(r, nombre === 'guardar');
   }
 
+  // r = { frase, vars, anim } o { msg, anim }.
   mostrar(r, silencioso) {
+    if (!r) return;
+    const vars = Object.assign({}, r.vars);
+    if (vars.etapaId) vars.etapa = this.t(`etapas.${vars.etapaId}`);
+    const msg = r.msg || (r.frase ? this.i18n.frase(r.frase, vars) : '');
     if (this.vista && this.vista.visible) {
-      this.vista.webview.postMessage({ tipo: 'reaccion', ...r });
-    } else if (r.msg && !silencioso) {
-      vscode.window.setStatusBarMessage(`${etapaDe(this.estado).nombre}: ${r.msg}`, 4000);
+      this.vista.webview.postMessage({ tipo: 'reaccion', msg, anim: r.anim });
+    } else if (msg && !silencioso) {
+      vscode.window.setStatusBarMessage(`${this.nombreEtapa(etapaDe(this.estado))}: ${msg}`, 4000);
     }
+  }
+
+  async pedirReinicio() {
+    const si = this.t('avisos.reiniciarSi');
+    const r = await vscode.window.showWarningMessage(this.t('avisos.reiniciarPregunta'), { modal: true }, si);
+    if (r === si) this.reiniciar();
   }
 
   reiniciar() {
     this.estado = estadoNuevo();
     this.guardar();
     this.refrescar();
-    if (this.vista) this.vista.webview.postMessage({ tipo: 'reaccion', msg: '¡Hola! Acabo de nacer 🥚', anim: 'crecer' });
+    this.mostrar({ frase: 'nacer', anim: 'crecer' }, true);
   }
 
   alGuardarArchivo() {
-    const config = vscode.workspace.getConfiguration('claudegotchi');
-    if (!config.get('premiarAlGuardar', true) || this.estado.durmiendo) return;
+    if (!this.config().get('premiarAlGuardar', true) || this.estado.durmiendo) return;
     const ahora = Date.now();
     if (ahora - this.ultimoPremioGuardar < 5 * 60 * 1000) return;
     this.ultimoPremioGuardar = ahora;
     this.accion('guardar');
   }
 
+  // ---- Barra de estado y vista ----
+
   refrescar() {
     const e = this.estado;
     const etapa = etapaDe(e);
-    const lim = this.limites;
-    const animo = animoDe(e, lim);
+    const nombre = this.nombreEtapa(etapa);
+    const lim = this.limitesTraducidos();
+    const animo = animoDe(e, this.limites);
+    const animoTexto = this.t(`animo.${animo}`);
     const icono = e.durmiendo ? '💤'
-      : animo === 'En pánico' || animo === 'Sin pilas (límite)' ? '😱'
-      : animo === 'Estresado' ? '😬'
-      : animo === 'Feliz de la vida' ? '😄'
-      : ['Con hambre', 'Triste', 'Con sueño', 'Lleno de migas'].includes(animo) ? '🥺' : '🙂';
-    const txtLim = lim
-      ? (lim.antiguedad ? `\nLímites (dato de ${lim.antiguedad}):` : '')
-        + `\nSesión 5 h: ${lim.cinco ? Math.round(lim.cinco.pct) + '%' + (lim.cinco.renueva ? ' (renueva ' + lim.cinco.renueva + ')' : '') : 's/d'}`
-        + ` · Semana: ${lim.semana ? Math.round(lim.semana.pct) + '%' + (lim.semana.renueva ? ' (' + lim.semana.renueva + ')' : '') : 's/d'}`
-      : '';
-    this.barra.text = `🍪 ${etapa.nombre} ${icono}` + (lim && lim.cinco ? ` ${Math.round(lim.cinco.pct)}%` : '');
-    this.barra.tooltip = `${etapa.nombre} está: ${animo}\nSaciedad ${Math.round(e.saciedad)} · Felicidad ${Math.round(e.felicidad)} · Energía ${Math.round(e.energia)} · Limpieza ${Math.round(e.limpieza)}\nTokens de Claude hoy: ${formatoTokens(e.tokensHoy)}${txtLim}\nClic para abrir`;
-    escribirMascota(this.base(), { nombre: etapa.nombre, icono, animo });
+      : animo === 'panico' || animo === 'sinPilas' ? '😱'
+      : animo === 'estresado' ? '😬'
+      : animo === 'feliz' ? '😄'
+      : ANIMOS_MAL.includes(animo) ? '🥺' : '🙂';
+
+    const sd = this.t('ui.limites.sd');
+    const ventanaTxt = (v) => (v ? `${Math.round(v.pct)}%` + (v.renueva ? ` (${this.t('barra.renueva', { h: v.renueva })})` : '') : sd);
+    const lineas = [
+      this.t('barra.esta', { nombre, animo: animoTexto }),
+      this.t('barra.atributos', { s: Math.round(e.saciedad), f: Math.round(e.felicidad), e: Math.round(e.energia), l: Math.round(e.limpieza) }),
+      this.t('barra.tokensHoy', { n: formatoTokens(e.tokensHoy) }),
+    ];
+    if (lim) {
+      if (lim.antiguedad) lineas.push(this.t('barra.limitesDato', { edad: lim.antiguedad }));
+      lineas.push(`${this.t('barra.sesion', { v: ventanaTxt(lim.cinco) })} · ${this.t('barra.semana', { v: ventanaTxt(lim.semana) })}`);
+    }
+    lineas.push(this.t('barra.clic'));
+    this.barraBase = `${nombre} ${icono}` + (lim && lim.cinco ? ` ${Math.round(lim.cinco.pct)}%` : '');
+    this.barra.tooltip = lineas.join('\n');
+    this.pintarBarra();
+
+    escribirMascota(this.base(), {
+      nombre, icono, animo: animoTexto,
+      textos: { renueva: this.t('statusline.renueva'), semana: this.t('statusline.semana'), dias: this.i18n.datos.dias },
+    });
+
     if (this.vista) {
       this.vista.webview.postMessage({
-        tipo: 'estado', estado: e, etapa, animo, etapas: ETAPAS, limites: lim,
-        tokensHoy: formatoTokens(e.tokensHoy), modo: this.config().get('modo', 'tokens'),
+        tipo: 'estado', estado: e, animo, animoTexto, limites: lim,
+        etapa: { ...etapa, nombre },
+        etapas: ETAPAS.map((et) => ({ ...et, nombre: this.nombreEtapa(et) })),
+        estres: ANIMOS_ESTRES.includes(animo),
+        tokensHoy: formatoTokens(e.tokensHoy),
+        modo: this.modo(),
+        idioma: this.config().get('idioma', 'auto'),
       });
     }
   }
 
   revisarAvisos() {
-    const config = vscode.workspace.getConfiguration('claudegotchi');
-    if (!config.get('avisos', true)) return;
+    if (!this.config().get('avisos', true)) return;
     const e = this.estado;
-    const nombre = etapaDe(e).nombre;
+    const nombre = this.nombreEtapa(etapaDe(e));
     const reglas = [
-      { clave: 'hambre', activa: e.saciedad < 25 && !e.durmiendo, texto: `${nombre} tiene hambre 🍪`, boton: 'Dar galleta', accion: 'galleta' },
-      { clave: 'sueño', activa: e.energia < 15 && !e.durmiendo, texto: `${nombre} se está durmiendo parado 😴`, boton: 'Mandarlo a dormir', accion: 'dormir' },
-      { clave: 'migas', activa: e.limpieza < 25, texto: `${nombre} está lleno de migas`, boton: 'Limpiar', accion: 'limpiar' },
+      { clave: 'hambre', activa: e.saciedad < 25 && !e.durmiendo, texto: this.t('avisos.hambre', { nombre }), boton: this.t('avisos.hambreBoton'), accion: 'galleta' },
+      { clave: 'sueño', activa: e.energia < 15 && !e.durmiendo, texto: this.t('avisos.sueno', { nombre }), boton: this.t('avisos.suenoBoton'), accion: 'dormir' },
+      { clave: 'migas', activa: e.limpieza < 25, texto: this.t('avisos.migas', { nombre }), boton: this.t('avisos.migasBoton'), accion: 'limpiar' },
     ];
-    const lim = this.limites;
+    const lim = this.limitesTraducidos();
     if (lim && lim.cinco) {
-      reglas.push({ clave: 'cinco80', activa: lim.cinco.pct >= 80, texto: `${nombre}: ya usaste el ${Math.round(lim.cinco.pct)}% de la sesión de 5 h` + (lim.cinco.renueva ? ` (se renueva a las ${lim.cinco.renueva})` : '') });
+      reglas.push({ clave: 'cinco80', activa: lim.cinco.pct >= 80, texto: this.t('avisos.cinco', { nombre, p: Math.round(lim.cinco.pct) }) + (lim.cinco.renueva ? this.t('avisos.cincoRenueva', { h: lim.cinco.renueva }) : '') });
     }
     if (lim && lim.semana) {
-      reglas.push({ clave: 'semana80', activa: lim.semana.pct >= 80, texto: `${nombre}: ya usaste el ${Math.round(lim.semana.pct)}% del límite semanal` + (lim.semana.renueva ? ` (se renueva el ${lim.semana.renueva})` : '') });
+      reglas.push({ clave: 'semana80', activa: lim.semana.pct >= 80, texto: this.t('avisos.semana', { nombre, p: Math.round(lim.semana.pct) }) + (lim.semana.renueva ? this.t('avisos.semanaRenueva', { h: lim.semana.renueva }) : '') });
     }
     for (const r of reglas) {
       if (r.activa && !e.avisos[r.clave]) {
         e.avisos[r.clave] = true;
         const aviso = r.boton ? vscode.window.showInformationMessage(r.texto, r.boton) : vscode.window.showWarningMessage(r.texto);
-        aviso.then((elegido) => {
-          if (elegido && r.accion) this.accion(r.accion);
-        });
+        aviso.then((elegido) => { if (elegido && r.accion) this.accion(r.accion); });
       } else if (!r.activa && e.avisos[r.clave]) {
         e.avisos[r.clave] = false;
       }
@@ -436,37 +646,51 @@ class Mascota {
   // WebviewViewProvider
   resolveWebviewView(vista) {
     this.vista = vista;
-    const media = vscode.Uri.joinPath(this.context.extensionUri, 'media');
-    vista.webview.options = { enableScripts: true, localResourceRoots: [media] };
-    vista.webview.html = this.html(vista.webview, media);
+    this.media = vscode.Uri.joinPath(this.context.extensionUri, 'media');
+    vista.webview.options = { enableScripts: true, localResourceRoots: [this.media] };
+    this.dibujarVista();
     vista.webview.onDidReceiveMessage((m) => {
-      if (m.tipo === 'listo') this.refrescar();
-      if (m.tipo === 'accion' && m.accion === 'usage') this.consultarLimites(true);
-      else if (m.tipo === 'accion') this.accion(m.accion);
+      if (m.tipo === 'listo') { this.refrescar(); this.enviarActividad(); return; }
+      if (m.tipo === 'config' && (m.clave === 'idioma' || m.clave === 'modo')) { this.cambiarAjuste(m.clave, m.valor); return; }
+      if (m.tipo !== 'accion') return;
+      if (m.accion === 'usage') this.consultarLimites(true);
+      else if (m.accion === 'ajustes') vscode.commands.executeCommand('tokengotchi.ajustes');
+      else if (m.accion === 'reiniciar') this.pedirReinicio();
+      else if (['galleta', 'jugar', 'dormir', 'limpiar', 'mimo'].includes(m.accion)) this.accion(m.accion);
     });
-    vista.onDidChangeVisibility(() => vista.visible && this.refrescar());
+    vista.onDidChangeVisibility(() => { if (vista.visible) { this.refrescar(); this.enviarActividad(); } });
     vista.onDidDispose(() => (this.vista = undefined));
   }
 
+  dibujarVista() {
+    this.vista.webview.html = this.html(this.vista.webview, this.media);
+  }
+
   html(webview, media) {
+    const t = (k, v) => escapar(this.t(k, v));
     const nonce = [...Array(32)].map(() => Math.random().toString(36)[2]).join('');
     const css = webview.asWebviewUri(vscode.Uri.joinPath(media, 'gotchi.css'));
     const js = webview.asWebviewUri(vscode.Uri.joinPath(media, 'gotchi.js'));
+    const textos = JSON.stringify({ ...this.i18n.paraVista(), version: VERSION, idiomas: disponibles() }).replace(/</g, '\\u003c');
+    const idiomaActual = this.config().get('idioma', 'auto');
+    const opcionesIdioma = [{ codigo: 'auto', nombre: this.t('ui.menu.idiomaAuto') }].concat(disponibles())
+      .map((i) => `<option value="${i.codigo}"${i.codigo === idiomaActual ? ' selected' : ''}>${escapar(i.nombre)}</option>`).join('');
+    const modo = this.modo();
     return `<!doctype html>
-<html lang="es">
+<html lang="${this.i18n.codigo}">
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src ${webview.cspSource} data:; style-src ${webview.cspSource}; script-src 'nonce-${nonce}';">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="${css}">
-<title>Claudegotchi</title>
+<title>Tokengotchi</title>
 </head>
 <body>
   <div class="carcasa">
     <div class="pantalla" id="pantalla">
       <div class="globo oculto" id="globo"></div>
       <div class="galleta-cae" id="galletaCae" aria-hidden="true"></div>
-      <svg id="bicho" viewBox="0 0 200 200" role="img" aria-label="Mascota naranja con forma de chispa">
+      <svg id="bicho" viewBox="0 0 200 200" role="img" aria-label="${t('ui.ariaMascota')}">
         <g id="escala">
           <g class="flotar"><g id="cuerpo">
             <g id="rayos"></g>
@@ -489,6 +713,11 @@ class Mascota {
               <path d="M74 103 q8 7 16 0"/><path d="M110 103 q8 7 16 0"/>
             </g>
             <path id="boca" d="M88 130 q12 10 24 0" class="trazo"/>
+            <g id="laptop" class="oculto">
+              <path d="M72 160 L79 135 L121 135 L128 160 Z" class="lap-tapa"/>
+              <circle cx="100" cy="148" r="4.5" class="lap-logo"/>
+              <rect x="62" y="158" width="76" height="7" rx="3.5" class="lap-base"/>
+            </g>
             <path id="gota" class="oculto agua" d="M146 86 q6 10 0 14 q-6 -4 0 -14 z"/>
           </g></g>
         </g>
@@ -496,72 +725,87 @@ class Mascota {
         <text id="zzz" x="150" y="60" class="oculto">z Z</text>
       </svg>
       <div class="efectos" id="efectos"></div>
+      <div class="minis" id="minis"></div>
+      <div class="tarea" id="tarea" hidden><span id="tareaIcono">💻</span><span id="tareaTexto"></span></div>
     </div>
 
     <div class="cabecera">
-      <strong id="nombre">Chispita</strong>
-      <span id="animo">Tranqui</span>
+      <div class="nombre-animo"><strong id="nombre"></strong> <span id="animo"></span></div>
+      <button class="btn-menu" id="btn-menu" aria-haspopup="true" aria-expanded="false" aria-controls="menu" title="${t('ui.menu.abrir')}">☰</button>
+      <div class="menu" id="menu" role="menu" hidden>
+        <label class="menu-titulo" for="sel-idioma">🌐 ${t('ui.menu.idioma')}</label>
+        <select id="sel-idioma">${opcionesIdioma}</select>
+        <div class="menu-titulo">⚙️ ${t('ui.menu.modo')}</div>
+        <label class="menu-opcion"><input type="radio" name="modo" id="modo-tokens" value="tokens"${modo === 'tokens' ? ' checked' : ''}> ${t('ui.menu.modoTokens')}</label>
+        <label class="menu-opcion"><input type="radio" name="modo" id="modo-tiempo" value="tiempo"${modo === 'tiempo' ? ' checked' : ''}> ${t('ui.menu.modoTiempo')}</label>
+        <div class="menu-titulo">🧰 ${t('ui.menu.acciones')}</div>
+        <button class="menu-item" id="menu-usage" role="menuitem" data-accion="usage">🔄 ${t('ui.menu.usage')}</button>
+        <button class="menu-item" id="menu-ajustes" role="menuitem" data-accion="ajustes">🔧 ${t('ui.menu.ajustes')}</button>
+        <button class="menu-item peligro" id="menu-reiniciar" role="menuitem" data-accion="reiniciar">🥚 ${t('ui.menu.reiniciar')}</button>
+        <p class="menu-acerca">${t('ui.menu.acerca', { v: VERSION })}</p>
+      </div>
     </div>
 
     <ul class="indicadores">
-      <li><span>🍪 Saciedad</span><i><b id="b-saciedad"></b></i></li>
-      <li><span>❤️ Felicidad</span><i><b id="b-felicidad"></b></i></li>
-      <li><span>⚡ Energía</span><i><b id="b-energia"></b></i></li>
-      <li><span>✨ Limpieza</span><i><b id="b-limpieza"></b></i></li>
+      <li><span>${t('ui.indicadores.saciedad')}</span><i><b id="b-saciedad"></b></i></li>
+      <li><span>${t('ui.indicadores.felicidad')}</span><i><b id="b-felicidad"></b></i></li>
+      <li><span>${t('ui.indicadores.energia')}</span><i><b id="b-energia"></b></i></li>
+      <li><span>${t('ui.indicadores.limpieza')}</span><i><b id="b-limpieza"></b></i></li>
     </ul>
 
-    <section class="limites" aria-label="Límites de uso de Claude">
-      <h2>Límites de Claude <small id="limitesEdad">% usado</small></h2>
-      <button class="usage" id="btn-usage" data-accion="usage" title="Ejecuta claude -p /usage (no gasta tokens)">🔄 Consultar /usage</button>
+    <section class="limites" aria-label="${t('ui.ariaLimites')}">
+      <h2>${t('ui.limites.titulo')} <small id="limitesEdad">${t('ui.limites.pctUsado')}</small></h2>
+      <button class="usage" id="btn-usage" data-accion="usage" title="${t('ui.botones.usageTitulo')}">${t('ui.botones.usage')}</button>
       <ul class="indicadores invertido" id="limitesLista" hidden>
-        <li><span>⏳ Sesión 5 h</span><i><b id="l-cinco"></b></i><em id="l-cinco-txt"></em></li>
-        <li><span>📅 Semana</span><i><b id="l-semana"></b></i><em id="l-semana-txt"></em></li>
+        <li><span>${t('ui.limites.sesion')}</span><i><b id="l-cinco"></b></i><em id="l-cinco-txt"></em></li>
+        <li><span>${t('ui.limites.semana')}</span><i><b id="l-semana"></b></i><em id="l-semana-txt"></em></li>
       </ul>
-      <p class="sin-datos" id="limitesVacio">Todavía no hay datos. Aparecen después de la próxima respuesta de Claude Code (planes Pro, Max y Ultra).</p>
+      <p class="sin-datos" id="limitesVacio">${t('ui.limites.sinDatos')}</p>
     </section>
 
     <div class="botones">
-      <button id="btn-galleta" data-accion="galleta">🍪 Galleta</button>
-      <button id="btn-jugar" data-accion="jugar">🎈 Jugar</button>
-      <button id="btn-dormir" data-accion="dormir">💤 Dormir</button>
-      <button id="btn-limpiar" data-accion="limpiar">🧽 Limpiar</button>
+      <button id="btn-galleta" data-accion="galleta">${t('ui.botones.galleta')}</button>
+      <button id="btn-jugar" data-accion="jugar">${t('ui.botones.jugar')}</button>
+      <button id="btn-dormir" data-accion="dormir">${t('ui.botones.dormir')}</button>
+      <button id="btn-limpiar" data-accion="limpiar">${t('ui.botones.limpiar')}</button>
     </div>
 
     <dl class="datos">
-      <div><dt>Galletas</dt><dd id="galletas">0</dd></div>
-      <div><dt>Edad</dt><dd id="edad">0 min</dd></div>
-      <div><dt>Próxima etapa</dt><dd id="proxima">—</dd></div>
-      <div><dt id="tokensRotulo">Tokens hoy</dt><dd id="tokens">0</dd></div>
+      <div><dt>${t('ui.datos.galletas')}</dt><dd id="galletas">0</dd></div>
+      <div><dt>${t('ui.datos.edad')}</dt><dd id="edad"></dd></div>
+      <div><dt>${t('ui.datos.proxima')}</dt><dd id="proxima">—</dd></div>
+      <div><dt id="tokensRotulo">${t('ui.datos.tokensHoy')}</dt><dd id="tokens">0</dd></div>
     </dl>
+    <footer class="version">Tokengotchi v${VERSION}</footer>
   </div>
+  <script nonce="${nonce}" id="textos" type="application/json">${textos}</script>
   <script nonce="${nonce}" src="${js}"></script>
 </body>
 </html>`;
   }
 }
 
+function escapar(s) {
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
 function activate(context) {
   const mascota = new Mascota(context);
   context.subscriptions.push(
-    vscode.window.registerWebviewViewProvider('claudegotchi.vista', mascota),
-    vscode.commands.registerCommand('claudegotchi.abrir', () => vscode.commands.executeCommand('claudegotchi.vista.focus')),
-    vscode.commands.registerCommand('claudegotchi.galleta', () => mascota.accion('galleta')),
-    vscode.commands.registerCommand('claudegotchi.jugar', () => mascota.accion('jugar')),
-    vscode.commands.registerCommand('claudegotchi.dormir', () => mascota.accion('dormir')),
-    vscode.commands.registerCommand('claudegotchi.limpiar', () => mascota.accion('limpiar')),
-    vscode.commands.registerCommand('claudegotchi.usage', () => mascota.consultarLimites(true)),
-    vscode.commands.registerCommand('claudegotchi.reiniciar', async () => {
-      const r = await vscode.window.showWarningMessage(
-        '¿Empezar de cero? Se pierden las galletas y la etapa actual.',
-        { modal: true },
-        'Sí, empezar de cero'
-      );
-      if (r) mascota.reiniciar();
-    }),
+    vscode.window.registerWebviewViewProvider('tokengotchi.vista', mascota),
+    vscode.commands.registerCommand('tokengotchi.abrir', () => vscode.commands.executeCommand('tokengotchi.vista.focus')),
+    vscode.commands.registerCommand('tokengotchi.galleta', () => mascota.accion('galleta')),
+    vscode.commands.registerCommand('tokengotchi.jugar', () => mascota.accion('jugar')),
+    vscode.commands.registerCommand('tokengotchi.dormir', () => mascota.accion('dormir')),
+    vscode.commands.registerCommand('tokengotchi.limpiar', () => mascota.accion('limpiar')),
+    vscode.commands.registerCommand('tokengotchi.usage', () => mascota.consultarLimites(true)),
+    vscode.commands.registerCommand('tokengotchi.idioma', () => mascota.elegirIdioma()),
+    vscode.commands.registerCommand('tokengotchi.ajustes', () => vscode.commands.executeCommand('workbench.action.openSettings', `@ext:${context.extension.id}`)),
+    vscode.commands.registerCommand('tokengotchi.reiniciar', () => mascota.pedirReinicio()),
     vscode.workspace.onDidSaveTextDocument(() => mascota.alGuardarArchivo())
   );
 }
 
 function deactivate() {}
 
-module.exports = { activate, deactivate, _interno: { estadoNuevo, avanzar, hacer, etapaDe, animoDe, aplicarTokens, formatoTokens, leerLimites } };
+module.exports = { activate, deactivate, _interno: { estadoNuevo, avanzar, hacer, etapaDe, animoDe, aplicarTokens, formatoTokens, leerLimites, ETAPAS, Mascota } };

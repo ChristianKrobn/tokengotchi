@@ -1,4 +1,9 @@
 .vscode/**
 web/**
 test/**
+scripts/**
+docs/**
+images/**
+!images/icon.png
 *.vsix
+.gitignore

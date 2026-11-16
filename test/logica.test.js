@@ -66,13 +66,41 @@ prueba('crece en la galleta 10', () => {
   e.galletas = 9; e.saciedad = 10;
   const r = hacer(e, 'galleta');
   assert.strictEqual(r.anim, 'crecer');
-  assert.strictEqual(etapaDe(e).nombre, 'Chispa');
+  assert.strictEqual(etapaDe(e).id, 'novato');
 });
 
 prueba('ánimo con hambre', () => {
   const e = estadoNuevo();
   e.saciedad = 10;
-  assert.strictEqual(animoDe(e), 'Con hambre');
+  assert.strictEqual(animoDe(e), 'hambre');
+});
+
+prueba('modo tokens: jugar no gasta energía', () => {
+  const e = estadoNuevo();
+  hacer(e, 'jugar', 'tokens');
+  assert.strictEqual(e.energia, 80);
+  assert.strictEqual(e.felicidad, 85);
+  assert.strictEqual(e.saciedad, 67);
+});
+
+prueba('modo tiempo: jugar cansa como antes', () => {
+  const e = estadoNuevo();
+  hacer(e, 'jugar', 'tiempo');
+  assert.strictEqual(e.energia, 68);
+});
+
+prueba('modo tokens: estar despierto no gasta energía', () => {
+  const e = estadoNuevo();
+  avanzar(e, e.ultimo + 5 * 3600 * 1000, 0.25, false);
+  assert.strictEqual(e.energia, 80);
+  assert.ok(e.saciedad < 70, 'el hambre sigue corriendo');
+});
+
+prueba('modo tokens: dormir igual recupera energía', () => {
+  const e = estadoNuevo();
+  e.energia = 20; e.durmiendo = true;
+  avanzar(e, e.ultimo + 3600 * 1000, 0.25, false);
+  assert.strictEqual(e.energia, 40);
 });
 
 console.log(`\n${ok} pruebas OK`);

@@ -1,5 +1,5 @@
 // Lee los límites de uso (sesión de 5 h y semana) que deja statusline.js
-// en ~/.claude/claudegotchi/limites.json, y escribe mascota.json para que la
+// en ~/.claude/tokengotchi/limites.json, y escribe mascota.json para que la
 // barra de estado de Claude Code muestre el nombre y la cara de la mascota.
 const fs = require('fs');
 const path = require('path');
@@ -53,7 +53,7 @@ function leerCacheClaude(base) {
 function leerLimites(base, ahora = Date.now(), usarCache = true) {
   let datos = null;
   try {
-    datos = JSON.parse(fs.readFileSync(path.join(base, 'claudegotchi', 'limites.json'), 'utf8'));
+    datos = JSON.parse(fs.readFileSync(path.join(base, 'tokengotchi', 'limites.json'), 'utf8'));
     datos.origen = datos.origen || 'statusline';
   } catch { /* todavía no corrió la barra de estado */ }
   if (usarCache) {
@@ -87,7 +87,7 @@ function escribirMascota(base, datos) {
   const texto = JSON.stringify(datos);
   if (texto === ultimoEscrito) return;
   try {
-    const dir = path.join(base, 'claudegotchi');
+    const dir = path.join(base, 'tokengotchi');
     fs.mkdirSync(dir, { recursive: true });
     const archivo = path.join(dir, 'mascota.json');
     const tmp = archivo + '.tmp';

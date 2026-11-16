@@ -1,9 +1,9 @@
 #!/usr/bin/env node
-// Barra de estado de Claude Code para el Claudegotchi.
+// Barra de estado de Claude Code para el Tokengotchi.
 // Claude Code le pasa por stdin un JSON con rate_limits (Pro/Max/Ultra).
 // Este script:
 //   1. guarda los porcentajes de la sesión de 5 h y de la semana en
-//      ~/.claude/claudegotchi/limites.json, que lee la extensión de VS Code;
+//      ~/.claude/tokengotchi/limites.json, que lee la extensión de VS Code;
 //   2. imprime una línea con la mascota y los límites.
 // Configuración en ~/.claude/settings.json:
 //   "statusLine": { "type": "command", "command": "node \"<ruta>/statusline.js\"" }
@@ -12,7 +12,7 @@ const path = require('path');
 const os = require('os');
 
 const base = process.env.CLAUDE_CONFIG_DIR || path.join(os.homedir(), '.claude');
-const dir = path.join(base, 'claudegotchi');
+const dir = path.join(base, 'tokengotchi');
 const ARCHIVO_LIMITES = path.join(dir, 'limites.json');
 const ARCHIVO_MASCOTA = path.join(dir, 'mascota.json');
 
@@ -46,7 +46,7 @@ function combinar(nuevos, previos, ahoraSeg) {
   return res;
 }
 
-const DIAS = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
+const DIAS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 function hora(seg, conDia) {
   if (!seg) return '';
   const d = new Date(seg * 1000);
@@ -54,13 +54,21 @@ function hora(seg, conDia) {
   return conDia ? `${DIAS[d.getDay()]} ${hm}` : hm;
 }
 
+// La extensión deja en mascota.json el nombre, la cara y los textos en el idioma elegido.
 function linea(limites, mascota, ahoraSeg) {
+  const textos = (mascota && mascota.textos) || {};
+  const renueva = (h) => String(textos.renueva || 'resets {h}').replace('{h}', h);
+  const dias = Array.isArray(textos.dias) && textos.dias.length === 7 ? textos.dias : DIAS;
+  const horaDia = (seg) => {
+    const d = new Date(seg * 1000);
+    return `${dias[d.getDay()]} ${hora(seg)}`;
+  };
   const partes = [];
   if (mascota && mascota.nombre) partes.push(`🍪 ${mascota.nombre} ${mascota.icono || ''}`.trim());
-  else partes.push('🍪 Claudegotchi');
+  else partes.push('🍪 Tokengotchi');
   const c = limites.five_hour, s = limites.seven_day;
-  if (vigente(c, ahoraSeg)) partes.push(`5h ${Math.round(c.used_percentage)}%` + (c.resets_at ? ` (renueva ${hora(c.resets_at)})` : ''));
-  if (vigente(s, ahoraSeg)) partes.push(`semana ${Math.round(s.used_percentage)}%` + (s.resets_at ? ` (${hora(s.resets_at, true)})` : ''));
+  if (vigente(c, ahoraSeg)) partes.push(`5h ${Math.round(c.used_percentage)}%` + (c.resets_at ? ` (${renueva(hora(c.resets_at))})` : ''));
+  if (vigente(s, ahoraSeg)) partes.push(`${textos.semana || 'week'} ${Math.round(s.used_percentage)}%` + (s.resets_at ? ` (${horaDia(s.resets_at)})` : ''));
   return partes.join(' · ');
 }
 

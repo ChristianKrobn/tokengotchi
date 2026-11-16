@@ -1,0 +1,294 @@
+{
+  "meta": {
+    "codigo": "es",
+    "nombre": "Español"
+  },
+  "etapas": {
+    "bebe": "Bitmon",
+    "novato": "Tokenmon",
+    "campeon": "Promptmon",
+    "mega": "MegaTokenmon"
+  },
+  "animo": {
+    "durmiendo": "Durmiendo",
+    "sinPilas": "Sin pilas (límite)",
+    "panico": "En pánico",
+    "estresado": "Estresado",
+    "hambre": "Con hambre",
+    "sueno": "Con sueño",
+    "migas": "Lleno de migas",
+    "triste": "Triste",
+    "feliz": "Feliz de la vida",
+    "tranqui": "Tranqui"
+  },
+  "frases": {
+    "galleta": [
+      "¡Ñam! Crocante y rica 🍪",
+      "¿Con chips de chocolate? Sos un genio",
+      "Con esto le encuentro el bug a cualquiera",
+      "Bueno, si insistís... otra",
+      "Galleta recibida, señal 5 barras 📶",
+      "Me diste energía para leer otro log",
+      "Che, qué buena onda"
+    ],
+    "lleno": [
+      "No me entra más 😵",
+      "Pará, que exploto",
+      "Guardala para después"
+    ],
+    "jugar": [
+      "¡Wiii! 🎈",
+      "¡Otra vez, otra vez!",
+      "Te gané, je",
+      "¡Qué divertido!"
+    ],
+    "cansado": [
+      "Estoy fundido... dejame dormir 😴",
+      "No me dan las pilas"
+    ],
+    "dormir": [
+      "Buenas noches... 💤",
+      "Zzz..."
+    ],
+    "despertar": [
+      "¡Buen día! ☀️",
+      "Ya cargué las pilas"
+    ],
+    "limpiar": [
+      "¡Impecable! ✨",
+      "Chau migas",
+      "Qué fresquito"
+    ],
+    "yaLimpio": [
+      "Ya estoy limpito"
+    ],
+    "mimo": [
+      "Jeje ❤️",
+      "¡Cosquillas!",
+      "Te quiero",
+      "☺️"
+    ],
+    "durmiendo": [
+      "Shh... está durmiendo 💤"
+    ],
+    "guardar": [
+      "¡Bien ahí, guardaste! 💾",
+      "Me encanta verte programar"
+    ],
+    "crecer": [
+      "¡Crecí! Ahora soy {etapa} 🎉"
+    ],
+    "nacer": [
+      "¡Hola! Acabo de nacer 🥚"
+    ],
+    "laburo": [
+      "Uf, {n} tokens de laburo 😮‍💨",
+      "Cuánto pensé... {n} tokens",
+      "Me exprimiste: {n} tokens 💦"
+    ],
+    "agotado": [
+      "Ya no doy más... {n} tokens 🥵",
+      "Necesito una galleta urgente"
+    ],
+    "despertado": [
+      "¡Me despertaste para laburar! 😫"
+    ],
+    "renovado": [
+      "¡Se renovó la sesión! Pilas nuevas ⚡",
+      "¡Sesión nueva, a full! 🔋"
+    ],
+    "estres": [
+      "Ya usaste el {p}% de la sesión... me estoy poniendo nervioso 😬"
+    ],
+    "panico": [
+      "¡{p}% de la sesión! ¡Pánico! 😱",
+      "Queda poquito de la sesión... 😰"
+    ],
+    "prompt": [
+      "¡A laburar! 💪",
+      "Dale, me pongo 👀",
+      "¿Qué hacemos? Ya leo",
+      "Recibido, arranco"
+    ],
+    "llamado": [
+      "¡Uy, me llamaste! ☀️ Ya me levanto"
+    ],
+    "agenteSale": [
+      "¡Mandé a un mini {tipo} a investigar! 🏃",
+      "Salió un mini {tipo}",
+      "Divide y vencerás: mini {tipo} en camino"
+    ],
+    "agenteVuelve": [
+      "¡Volvió el mini {tipo} con data! 📦",
+      "Mini {tipo} de vuelta, ¡bien!",
+      "El mini {tipo} ya terminó ✨"
+    ],
+    "agenteFalla": [
+      "El mini {tipo} volvió golpeado 🤕",
+      "Al mini {tipo} le fue mal..."
+    ],
+    "agentePerdido": [
+      "Perdí el rastro del mini {tipo} 🤷"
+    ],
+    "error": [
+      "Uy, algo falló 😬",
+      "Ups, hay que reintentar",
+      "Mmm, eso no salió"
+    ],
+    "fin": [
+      "¡Listo! ✅",
+      "¡Terminé! 🎉",
+      "Hecho. ¿Qué más?"
+    ],
+    "finPesado": [
+      "¡Terminé! Uf, {n} tokens 😮‍💨",
+      "Listo, pero me exprimiste: {n} tokens 💦"
+    ],
+    "consulta": [
+      "Me fijé: sesión {c} · semana {s} 📊"
+    ],
+    "idioma": [
+      "¡Ahora hablo español! 🇦🇷"
+    ]
+  },
+  "resumen": {
+    "herramienta": "{n} herramienta",
+    "herramientas": "{n} herramientas",
+    "mini": "{n} mini",
+    "minis": "{n} minis",
+    "tokens": "{n} tokens"
+  },
+  "ui": {
+    "ariaMascota": "Mascota naranja con forma de chispa",
+    "ariaLimites": "Límites de uso de Claude",
+    "indicadores": {
+      "saciedad": "🍪 Saciedad",
+      "felicidad": "❤️ Felicidad",
+      "energia": "⚡ Energía",
+      "limpieza": "✨ Limpieza"
+    },
+    "botones": {
+      "galleta": "🍪 Galleta",
+      "jugar": "🎈 Jugar",
+      "dormir": "💤 Dormir",
+      "despertar": "☀️ Despertar",
+      "limpiar": "🧽 Limpiar",
+      "usage": "🔄 Consultar /usage",
+      "usageTitulo": "Ejecuta claude -p /usage (no gasta tokens)",
+      "consultando": "⏳ Consultando..."
+    },
+    "limites": {
+      "titulo": "Límites de Claude",
+      "pctUsado": "% usado",
+      "datoDe": "dato de {edad}",
+      "sesion": "⏳ Sesión 5 h",
+      "semana": "📅 Semana",
+      "sinDatos": "Todavía no hay datos. Aparecen después de la próxima respuesta de Claude Code (planes Pro, Max y Ultra).",
+      "sd": "s/d",
+      "seRenovo": "se renovó"
+    },
+    "datos": {
+      "galletas": "Galletas",
+      "edad": "Edad",
+      "proxima": "Próxima etapa",
+      "proximaEn": "{etapa} en {n} 🍪",
+      "yaGrande": "Ya es grande",
+      "tokensHoy": "Tokens hoy",
+      "tokensAyudaTokens": "Tokens que usó Claude Code hoy. Cuantos más usa, más se cansa.",
+      "tokensAyudaTiempo": "Modo tiempo: los tokens se muestran pero no lo cansan."
+    },
+    "edad": {
+      "minutos": "{m} min",
+      "horas": "{h} h {m} min",
+      "dias": "{d} d {h} h"
+    },
+    "antiguedad": {
+      "minutos": "hace {n} min",
+      "horas": "hace {n} h",
+      "dias": "hace {n} d"
+    },
+    "minis": {
+      "uno": "{n} mini",
+      "varios": "{n} minis"
+    },
+    "menu": {
+      "abrir": "Menú",
+      "cerrar": "Cerrar menú",
+      "idioma": "Idioma",
+      "idiomaAuto": "Automático (el de VS Code)",
+      "modo": "Qué lo cansa",
+      "modoTokens": "Los tokens de Claude",
+      "modoTiempo": "El paso del tiempo (clásico)",
+      "acciones": "Acciones",
+      "usage": "Consultar límites ahora",
+      "ajustes": "Abrir ajustes",
+      "reiniciar": "Empezar de cero",
+      "acerca": "Tokengotchi v{v}: una mascota que vive con Claude Code."
+    }
+  },
+  "herramientas": {
+    "Bash": "Ejecutando un comando",
+    "PowerShell": "Ejecutando un comando",
+    "Read": "Leyendo un archivo",
+    "Edit": "Editando código",
+    "Write": "Escribiendo un archivo",
+    "NotebookEdit": "Editando un notebook",
+    "Grep": "Buscando en el código",
+    "Glob": "Buscando archivos",
+    "WebSearch": "Buscando en la web",
+    "WebFetch": "Leyendo una página",
+    "Agent": "Lanzando un agente",
+    "Task": "Lanzando un agente",
+    "TodoWrite": "Ordenando las tareas",
+    "Skill": "Usando una skill",
+    "ToolSearch": "Buscando herramientas",
+    "Artifact": "Publicando una página",
+    "AskUserQuestion": "Esperando tu respuesta",
+    "pensando": "Pensando",
+    "escribiendo": "Escribiendo la respuesta",
+    "leyendo": "Leyendo tu pedido",
+    "esperando": "Esperando a los minis",
+    "otra": "Usando {n}"
+  },
+  "dias": [
+    "dom",
+    "lun",
+    "mar",
+    "mié",
+    "jue",
+    "vie",
+    "sáb"
+  ],
+  "barra": {
+    "esta": "{nombre} está: {animo}",
+    "atributos": "Saciedad {s} · Felicidad {f} · Energía {e} · Limpieza {l}",
+    "tokensHoy": "Tokens de Claude hoy: {n}",
+    "limitesDato": "Límites (dato de {edad}):",
+    "sesion": "Sesión 5 h: {v}",
+    "semana": "Semana: {v}",
+    "renueva": "renueva {h}",
+    "trabajando": "Claude está trabajando: {tarea}",
+    "clic": "Clic para abrir"
+  },
+  "avisos": {
+    "hambre": "{nombre} tiene hambre 🍪",
+    "hambreBoton": "Dar galleta",
+    "sueno": "{nombre} se está durmiendo parado 😴",
+    "suenoBoton": "Mandarlo a dormir",
+    "migas": "{nombre} está lleno de migas",
+    "migasBoton": "Limpiar",
+    "cinco": "{nombre}: ya usaste el {p}% de la sesión de 5 h",
+    "cincoRenueva": " (se renueva a las {h})",
+    "semana": "{nombre}: ya usaste el {p}% del límite semanal",
+    "semanaRenueva": " (se renueva el {h})",
+    "reiniciarPregunta": "¿Empezar de cero? Se pierden las galletas y la etapa actual.",
+    "reiniciarSi": "Sí, empezar de cero",
+    "usageFallo": "Tokengotchi: no pude consultar /usage: {e}",
+    "usageSinClaude": "No encontré el comando claude. Revisá el ajuste tokengotchi.rutaClaude.",
+    "usageSinDatos": "La respuesta de /usage no trae los porcentajes (¿plan sin límites o formato nuevo?)."
+  },
+  "statusline": {
+    "renueva": "renueva {h}",
+    "semana": "semana"
+  }
+}

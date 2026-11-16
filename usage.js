@@ -61,11 +61,15 @@ function consultarUsage(base, configurada) {
     execFile(exe, ['-p', '--no-session-persistence', '/usage'], opciones, (err, stdout, stderr) => {
       const datos = parsearUsage(String(stdout || ''));
       if (!datos) {
-        const motivo = err ? (err.code === 'ENOENT' ? 'no encontré el comando claude' : err.message) : 'la salida de /usage no tiene los porcentajes';
-        return reject(new Error(motivo + (stderr ? ` (${String(stderr).trim().slice(0, 200)})` : '')));
+        // codigo: "sinClaude" | "sinDatos" | "otro" (la extensión lo traduce).
+        const codigo = err && err.code === 'ENOENT' ? 'sinClaude' : err ? 'otro' : 'sinDatos';
+        const e = new Error(err ? err.message : '/usage: no percentages in output');
+        e.codigo = codigo;
+        e.detalle = stderr ? String(stderr).trim().slice(0, 200) : '';
+        return reject(e);
       }
       try {
-        const dir = path.join(base, 'claudegotchi');
+        const dir = path.join(base, 'tokengotchi');
         fs.mkdirSync(dir, { recursive: true });
         const archivo = path.join(dir, 'limites.json');
         const tmp = archivo + '.usage.tmp';

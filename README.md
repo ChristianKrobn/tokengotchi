@@ -1,112 +1,198 @@
-# Claudegotchi
+# Tokengotchi
 
-Una mascota virtual naranja, con forma de chispa, que vive en la barra lateral de VS Code. Funciona como un tamagotchi: tiene hambre, sueño y ganas de jugar, y se pone contenta cuando le das galletas.
+Leer en español: [README.es.md](README.es.md)
 
-## Cómo se juega
+> Not affiliated with, endorsed by or sponsored by Anthropic. "Claude" is a trademark of Anthropic.
 
-Abrí el ícono de la chispa en la barra de actividades (a la izquierda) o hacé clic en `🍪 Chispita` en la barra de estado.
+**A tamagotchi-style pet that lives on your AI coding tokens.** It sits in the VS Code sidebar and works with **Claude Code** today (more AI tools may follow). 
 
-| Indicador | Baja con el tiempo | Cómo subirlo |
+Feed it cookies, play with it, put it to bed and brush off the crumbs. It grows as it eats, gets tired when Claude Code burns through tokens, gets stressed as you approach your plan limits, and follows Claude Code live while it works.
+
+<p align="center">
+  <img src="images/trabajando.png" width="260" alt="Tokengotchi working: a laptop, a tool chip and three minis, one per subagent">
+  <img src="images/mascota.png" width="260" alt="Tokengotchi resting, with its stats and the 5-hour and weekly limits">
+  <img src="images/menu.png" width="260" alt="The ☰ menu, in Japanese">
+</p>
+
+## Features
+
+- 🍪 **Classic pet care**: cookies, play, sleep and cleaning, with four stats and a mood.
+- 🌱 **Four growth stages** unlocked by cookies eaten, Digimon-style: Bitmon → Tokenmon → Promptmon → a crowned MegaTokenmon.
+- 😮‍💨 **Token fatigue**: Claude Code token usage (read from local transcripts) drains its energy.
+- 😱 **Limit stress**: the 5-hour session and weekly limits make it stressed, then panicked.
+- 💻 **Live Claude Code activity**: a laptop, a tool chip and code sparks while Claude works.
+- 🐣 **Mini pets for subagents**: a "mini" pops out for every subagent and merges back when it finishes.
+- 🔔 **Notifications** when it is hungry, sleepy or covered in crumbs, and at 80 % of a limit.
+- 💾 **Reward on save**: saving files makes it happy (at most once every 5 minutes).
+- 📊 **Status bar item** with name, face and 5 h usage; it spins while Claude is working.
+- 🌐 **6 languages**, including the VS Code commands and settings.
+- ☰ **Menu** in the panel for language, mode, limits, settings and starting over.
+
+## How it works
+
+Open the spark icon in the Activity Bar, or click the Tokengotchi item in the status bar. The pet keeps living while VS Code is closed: when you come back, the elapsed time is applied (up to 48 hours).
+
+### Stats and cookies
+
+All stats go from 0 to 100.
+
+| Stat | Goes down | How to raise it |
 |---|---|---|
-| 🍪 Saciedad | 8 puntos por hora | Dar galleta (+18) |
-| ❤️ Felicidad | 5 por hora; más rápido si tiene hambre o está sucio | Jugar (+15), galletas, mimos (clic sobre la mascota), guardar archivos |
-| ⚡ Energía | 4 por hora despierto | Dormir (+20 por hora, se despierta solo al llenarse) |
-| ✨ Limpieza | 3 por hora y 7 por cada galleta (migas) | Limpiar |
+| 🍪 Fullness | 8 per hour | Cookie (+18) |
+| ❤️ Happiness | 5 per hour; faster when hungry or dirty | Play (+15), cookie (+6), click the pet (+2), save a file (+2), clean (+3) |
+| ⚡ Energy | `tokens` mode: only Claude Code tokens. `time` mode: 4 per hour awake and 12 per play | Sleep (+20 per hour, wakes up by itself when full); a 5 h session reset (+30) |
+| ✨ Cleanliness | 3 per hour and 7 per cookie (crumbs) | Clean (back to 100) |
 
-- Si está llena, no quiere más galletas y se enoja un poco.
-- Sin energía no puede jugar.
-- Mientras duerme no come ni juega, pero se lo puede limpiar.
-- Sigue viviendo aunque cierres VS Code: al volver, se descuenta el tiempo que pasó (como mucho 48 horas).
+- When it is full (fullness ≥ 95) it refuses cookies and gets a little grumpy.
+- Below 15 energy it does not want to play.
+- In `tokens` mode, time drains fullness, happiness and cleanliness at a quarter of the speed, and playing costs only 3 fullness.
+- While sleeping it does not eat or play, but you can still clean it.
 
-### Los tokens lo cansan
+### Stages
 
-En el modo `tokens` (el predeterminado), lo que más desgasta a la mascota es lo que trabaja Claude Code. Cada 20 segundos la extensión lee las transcripciones locales de Claude Code (`~/.claude/projects/**/*.jsonl`) y suma el campo `usage` de cada respuesta nueva. Solo lee esos números: no guarda ni manda a ningún lado el contenido de las conversaciones.
-
-- **Esfuerzo** = entrada + escritura de caché + salida × 5 + lectura de caché × 0,1. La salida pesa más porque es lo que Claude "piensa y escribe"; releer el caché es barato.
-- Cada `tokensPorPunto` de esfuerzo (40.000 por defecto) le saca **1 de energía, 0,66 de saciedad y 0,5 de felicidad**. Si trabaja con menos de 20 de energía, la felicidad baja el doble.
-- Una sesión larga de programación ronda los 400.000–500.000 de esfuerzo: unos 12 puntos de energía.
-- Si está durmiendo y Claude se pone a laburar, se despierta (y no le gusta).
-- El paso del tiempo sigue contando, pero a un cuarto de la velocidad normal. Dormir recupera energía igual que antes.
-- La primera vez no cuenta la historia vieja: arranca desde el momento en que instalaste la extensión. Lo que se use con VS Code cerrado se descuenta al volver a abrirlo.
-
-Para volver al tamagotchi clásico, poné `claudegotchi.modo` en `tiempo`.
-
-### Los límites de 5 h y de la semana lo estresan
-
-Anthropic no publica cuántos tokens tiene cada plan, pero Claude Code sí informa el **porcentaje usado** de la sesión de 5 horas y del límite semanal (planes Pro, Max y Ultra). La mascota lo usa así:
-
-| % usado | Ánimo |
+| Stage | Cookies eaten |
 |---|---|
-| 5 h ≥ 60 % o semana ≥ 75 % | Estresado 😬 |
-| 5 h ≥ 85 % o semana ≥ 90 % | En pánico 😱 (tiembla) |
-| 100 % en cualquiera | Sin pilas (límite) |
+| 🥚 Bitmon | 0 |
+| 🔹 Tokenmon | 10 |
+| 💬 Promptmon | 40 |
+| 👑 MegaTokenmon (with a crown) | 100 |
 
-- Cuanto más cerca del límite, más tristeza le da cada token (hasta el doble).
-- Cuando la sesión de 5 h se renueva, se recupera: +30 de energía y +10 de felicidad.
-- Al pasar el 80 % de la sesión o de la semana, te avisa con una notificación que dice cuándo se renueva.
-- El panel muestra las dos barras con la hora de renovación, y la barra de estado de VS Code muestra el % de la sesión.
+Stage names are localized (for example トークンモン in Japanese, 令牌兽 in Chinese).
 
-**De dónde salen los datos**
+### Token fatigue
 
-1. **`/usage` desde la mascota** (la fuente principal). El botón **🔄 Consultar /usage** del panel, o el comando "Claudegotchi: Consultar límites (/usage)", ejecuta `claude -p --no-session-persistence /usage`. Es un comando local de Claude Code: no le pregunta nada al modelo, así que no gasta tokens, y no deja archivos de sesión. Además se consulta solo cada 15 minutos mientras la ventana de VS Code está activa (`claudegotchi.consultarUsageCadaMin`; 0 = solo a mano).
-2. **La barra de estado de Claude Code** (`statusline.js`). Claude Code le pasa los porcentajes en cada respuesta, y el script los guarda en `~/.claude/claudegotchi/limites.json`. Se configura en `~/.claude/settings.json`:
+In `tokens` mode (the default), Claude Code's work is what tires the pet the most. The extension reads the local Claude Code transcripts (`~/.claude/projects/**/*.jsonl`) and adds up the `usage` numbers of each new response.
 
-   ```json
-   "statusLine": {
-     "type": "command",
-     "command": "node \"<carpeta-del-repo>/statusline.js\""
-   }
-   ```
-
-   En la terminal muestra `🍪 Chispita 😄 · 5h 42% (renueva 18:30) · semana 18% (lun 13:00)`. Ojo: el panel de Claude Code dentro de VS Code no parece ejecutarla; se actualiza cuando usás Claude Code desde una terminal.
-3. **Respaldo:** la copia que Claude Code guarda en `~/.claude.json` (`cachedUsageUtilization`, no documentada). Se usa si es más nueva que la anterior, y el panel avisa qué tan vieja es ("dato de hace 3 h").
-
-### Etapas
-
-Crece según las galletas que comió: **Chispita** (0) → **Chispa** (10) → **Claude** (40) → **Gran Claude** (100, con corona).
-
-### Comandos
-
-Desde la paleta (`Ctrl+Shift+P`), buscá "Claudegotchi": dar galleta, jugar, dormir, limpiar, abrir y empezar de cero.
-
-### Ajustes
-
-- `claudegotchi.modo`: `tokens` (lo cansa el uso de Claude Code) o `tiempo` (solo el reloj).
-- `claudegotchi.tokensPorPunto`: cuánto esfuerzo cuesta 1 punto de energía. Más bajo = se cansa más rápido.
-- `claudegotchi.carpetaClaude`: carpeta de datos de Claude Code, si no es `~/.claude`.
-- `claudegotchi.avisos`: notificaciones cuando tiene hambre, sueño o migas (por defecto, activado).
-- `claudegotchi.premiarAlGuardar`: guardar archivos lo pone contento, como mucho una vez cada 5 minutos (por defecto, activado).
-
-## Instalar
-
-```powershell
-npm test
-npx --yes @vscode/vsce package --allow-missing-repository
-code --install-extension claudegotchi-0.4.0.vsix
+```
+effort = input + cache write + output × 5 + cache read × 0.1
 ```
 
-Después recargá la ventana (`Developer: Reload Window`).
+- Every `tokengotchi.tokensPorPunto` effort tokens (default **40,000**) take **1 energy, 0.66 fullness and 0.5 happiness**.
+- If it works with less than 20 energy, happiness drops twice as fast. The closer you are to a plan limit, the more each token saddens it (up to double).
+- If Claude starts working while it sleeps, it wakes up (and does not like it).
+- The first run does not count old history: it starts from the moment the extension is installed. Usage that happened while VS Code was closed is applied when you reopen it.
 
-Para desarrollar: abrí esta carpeta en VS Code y apretá `F5`, que abre una ventana de prueba con la extensión cargada.
+Set `tokengotchi.modo` to `tiempo` for the classic tamagotchi, where only time lowers the stats.
 
-## Estructura
+### Plan limits and mood
 
-- `extension.js`: el estado, el reloj de la mascota, los comandos y la barra de estado.
-- `media/gotchi.js` y `media/gotchi.css`: la vista con el dibujo y las animaciones.
-- `tokens.js`: el lector del uso de tokens de Claude Code.
-- `limites.js`: lee los % de 5 h y semana; escribe `mascota.json` para la barra de estado.
-- `usage.js`: ejecuta `claude -p /usage` y lee su salida.
-- `statusline.js`: la barra de estado de Claude Code (fuera del paquete; se ejecuta desde esta carpeta).
-- `test/`: pruebas (`node test/logica.test.js`, `node test/tokens.test.js`, `node test/limites.test.js`).
-- `web/galletas.html`: la primera versión, como página web suelta.
+Claude Code reports the **percentage used** of the 5-hour session and of the weekly limit (Pro, Max and Ultra plans). The pet reacts like this:
 
-## Extra: skills y agentes de git para Claude Code
+| Mood | 5-hour session | Week |
+|---|---|---|
+| Stressed 😬 | ≥ 60 % | ≥ 75 % |
+| Panicking 😱 (shakes) | ≥ 85 % | ≥ 90 % |
+| Out of juice | 100 % | 100 % |
 
-Lo más mencionado en noviembre de 2026. Las cifras salen de sitios de terceros y conviene verificarlas en GitHub.
+- When the 5 h session resets, it recovers: +30 energy and +10 happiness.
+- Above 80 % of the session or the week, a notification tells you when it resets.
+- The panel shows both bars with their reset time; the status bar shows the session %.
 
-- **caveman-commit**: mensajes de commit ultracortos; la skill de git más instalada según [claudeskills.info](https://claudeskills.info/best/git-skills/).
-- **Resolving Merge Conflicts** y **Git Guardrails**: resolver conflictos y evitar que el agente se saltee hooks o la firma GPG.
-- **fvadicamo/dev-agent-skills**: commits con Conventional Commits, creación de PRs y manejo de reviews.
-- **VoltAgent/awesome-claude-code-subagents**, **wshobson/agents**, **0xfurai/claude-code-subagents**: colecciones grandes de subagentes.
-- **hesreallyhim/awesome-claude-code**: lista curada para explorar.
-- Ya incluidos en Claude Code: `/code-review`, `/security-review` y `/simplify`.
+**Where the numbers come from**
+
+1. **`/usage`** (main source). The 🔄 button, the ☰ menu or the *Check limits (/usage)* command run `claude -p --no-session-persistence /usage`. It is a local Claude Code command: it does not ask the model anything, uses no tokens and leaves no session file. It also runs automatically every 15 minutes while the VS Code window is focused (`tokengotchi.consultarUsageCadaMin`, `0` = manual only).
+2. **Claude Code statusLine** (optional, see [below](#optional-statusline-setup)). Claude Code passes the percentages to the script on every response.
+3. **Fallback**: the cached copy Claude Code keeps in `~/.claude.json` (undocumented). It is used when it is newer, and the panel shows how old the data is.
+
+## Live Claude Code activity
+
+The pet watches Claude Code transcripts as they are written (file watching plus a quick read of active sessions every 1.5 s), so it reacts to what happens in the terminal or in the Claude Code panel:
+
+- 💪 **You send a prompt**: it gets ready to work. If it was asleep, it wakes up.
+- 💻 **Claude is working**: it pulls out a laptop, types, spins its rays and code sparks fly out. A **tool chip** below says what is going on: running a command, reading, editing, searching, on the web, thinking…
+- 🐣 **Claude launches a subagent**: a **mini Tokengotchi** pops out, labeled with the agent's short description (or its type). Each mini has its own color, hops every time its agent uses a tool and shows which one.
+- 📦 **The subagent finishes**: the mini flies back and merges into the pet. Background agents come back when they really finish.
+- 😬 **Something fails**: it gets worried.
+- 🎉 **End of turn**: it celebrates with a summary (tools used, minis and tokens). If the turn was heavy, it sweats.
+- 🔄 **Status bar**: a spinning icon while Claude works, plus the number of active minis.
+
+## Commands
+
+All commands are in the Command Palette under **Tokengotchi**.
+
+| Command | What it does | Also in |
+|---|---|---|
+| Open pet | Focuses the pet view | Status bar item |
+| Give cookie | Feeds a cookie | Panel title bar, panel button |
+| Play | Plays with the pet | `···` menu, panel button |
+| Sleep / wake up | Toggles sleep | `···` menu, panel button |
+| Clean crumbs | Cleans the pet | `···` menu, panel button |
+| Check limits (/usage) | Runs `claude -p /usage` and updates the limits | Panel title bar, ☰ menu, panel button |
+| Change language | Language quick pick | Panel title bar, ☰ menu |
+| Open settings | Opens the extension settings | Panel title bar, ☰ menu |
+| Start over | Resets the pet (asks for confirmation) | `···` menu, ☰ menu |
+
+## Settings
+
+| Setting | Default | Description |
+|---|---|---|
+| `tokengotchi.idioma` | `auto` | Pet language: `auto`, `es`, `en`, `zh-cn`, `pt-br`, `fr`, `ja`. `auto` uses the VS Code language. |
+| `tokengotchi.modo` | `tokens` | What drains the stats: `tokens` (Claude Code usage) or `tiempo` (time only, classic). |
+| `tokengotchi.tokensPorPunto` | `40000` | Effort tokens that cost 1 energy point (minimum 1000). Lower = tires faster. |
+| `tokengotchi.consultarUsageCadaMin` | `15` | Minutes between automatic `/usage` queries, only while the window is focused. `0` = manual only. |
+| `tokengotchi.rutaClaude` | `""` | Path to the Claude Code executable. Empty = `~/.local/bin/claude` or whichever is on the PATH. |
+| `tokengotchi.carpetaClaude` | `""` | Claude Code data folder. Empty = `CLAUDE_CONFIG_DIR` or `~/.claude`. |
+| `tokengotchi.avisos` | `true` | Notifications when the pet is hungry, sleepy or covered in crumbs. |
+| `tokengotchi.premiarAlGuardar` | `true` | Saving files makes the pet happy (at most once every 5 minutes). |
+
+## Languages
+
+Español, English, 简体中文, Português (Brasil), Français and 日本語. With `tokengotchi.idioma` set to `auto`, the pet follows the VS Code display language; if there is no translation for it, it uses English. Commands and settings are localized too.
+
+## Privacy
+
+- Everything runs locally. **Nothing is sent anywhere.**
+- From the Claude Code transcripts it reads only usage numbers, event types and tool and agent names (plus the agent's short description to label minis). It **never reads or stores conversation content**.
+- To check limits it runs your local `claude` CLI with `/usage`, which does not use tokens.
+- It writes two small files in `~/.claude/tokengotchi/` (`limites.json` with the limit percentages and `mascota.json` with the pet's name and face for the statusLine).
+
+## Optional statusLine setup
+
+If you use Claude Code in a terminal, `statusline.js` can show the pet and the limits in Claude Code's status line, and it saves the percentages for the extension on every response. It needs Node.js on the PATH.
+
+Add this to `~/.claude/settings.json`:
+
+```json
+"statusLine": {
+  "type": "command",
+  "command": "node \"<extension-or-repo-folder>/statusline.js\""
+}
+```
+
+`statusline.js` ships inside the extension, but the installed extension folder name includes the version and changes on every update; pointing to a copy of the repository is more stable.
+
+The line looks like `🍪 Claude 😄 · 5h 42% (resets 18:30) · week 18% (Mon 13:00)`.
+
+## Requirements
+
+- VS Code **1.85** or newer.
+- **Claude Code** installed (for token fatigue, live activity and `/usage`).
+- Plan limits need a **Pro, Max or Ultra** plan.
+
+## Known limitations
+
+- The Claude Code panel inside VS Code does not seem to run the statusLine; it only updates when you use Claude Code from a terminal. `/usage` and the `~/.claude.json` cache still work.
+- The `/usage` output is parsed from its English text. If Claude Code changes that text, the query may stop working.
+- An interrupted turn has no end event: the pet stops "working" after 90 seconds without activity.
+
+## Contributing translations
+
+1. Copy `i18n/es.json` to `i18n/<code>.json` and `package.nls.es.json` to `package.nls.<code>.json`.
+2. Translate the values only. Keep the keys and the `{placeholders}` (`{n}`, `{tipo}`, …) exactly as they are, and set `meta.codigo` to your code.
+3. Add the code to the language list in `idioma.js` and to the `enum` of `tokengotchi.idioma` in `package.json`.
+4. Run `node scripts/validar-i18n.js <code>`.
+
+Spanish is the base: anything missing from a translation falls back to Spanish.
+
+## Development
+
+```bash
+npm test                     # unit tests + translation check
+npx @vscode/vsce package     # build the .vsix
+```
+
+Open the folder in VS Code and press **F5** to launch an Extension Development Host with the extension loaded.
+
+## License
+
+[MIT](LICENSE)

@@ -36,7 +36,7 @@ prueba('el script guarda los límites y muestra la línea', () => {
     input: entrada, env: { ...process.env, CLAUDE_CONFIG_DIR: base }, encoding: 'utf8',
   });
   assert.match(salida, /5h 42%/);
-  assert.match(salida, /semana 18%/);
+  assert.match(salida, /(semana|week) 18%/);
   const lim = leerLimites(base, Date.now(), false);
   assert.strictEqual(lim.cinco.pct, 42.4);
   assert.strictEqual(lim.semana.pct, 18);
@@ -48,15 +48,15 @@ prueba('sin rate_limits no rompe ni borra lo guardado', () => {
   const salida = execFileSync(process.execPath, [path.join(__dirname, '..', 'statusline.js')], {
     input: '{}', env: { ...process.env, CLAUDE_CONFIG_DIR: base }, encoding: 'utf8',
   });
-  assert.match(salida, /Claudegotchi/);
+  assert.match(salida, /Tokengotchi/);
   assert.strictEqual(leerLimites(base, Date.now(), false), null);
   fs.rmSync(base, { recursive: true, force: true });
 });
 
 prueba('una ventana vencida cuenta como 0 %', () => {
   const base = fs.mkdtempSync(path.join(os.tmpdir(), 'gotchi-l-'));
-  fs.mkdirSync(path.join(base, 'claudegotchi'));
-  fs.writeFileSync(path.join(base, 'claudegotchi', 'limites.json'), JSON.stringify({
+  fs.mkdirSync(path.join(base, 'tokengotchi'));
+  fs.writeFileSync(path.join(base, 'tokengotchi', 'limites.json'), JSON.stringify({
     five_hour: { used_percentage: 90, resets_at: ahoraSeg - 60 },
   }));
   assert.strictEqual(leerLimites(base, Date.now(), false).cinco.pct, 0);
@@ -77,8 +77,8 @@ prueba('usa la copia de .claude.json si es más nueva', () => {
   assert.strictEqual(lim.antiguedad, 'hace 3 h');
 
   // Si la barra de estado escribió algo más nuevo, gana la barra.
-  fs.mkdirSync(path.join(base, 'claudegotchi'));
-  fs.writeFileSync(path.join(base, 'claudegotchi', 'limites.json'), JSON.stringify({
+  fs.mkdirSync(path.join(base, 'tokengotchi'));
+  fs.writeFileSync(path.join(base, 'tokengotchi', 'limites.json'), JSON.stringify({
     five_hour: { used_percentage: 50, resets_at: ahoraSeg + 3600 }, actualizado: Date.now(),
   }));
   const lim2 = leerLimites(base);
@@ -90,10 +90,10 @@ prueba('usa la copia de .claude.json si es más nueva', () => {
 
 prueba('el ánimo sigue a los límites', () => {
   const e = estadoNuevo();
-  assert.strictEqual(animoDe(e, { cinco: { pct: 65 } }), 'Estresado');
-  assert.strictEqual(animoDe(e, { cinco: { pct: 90 } }), 'En pánico');
-  assert.strictEqual(animoDe(e, { semana: { pct: 100 } }), 'Sin pilas (límite)');
-  assert.strictEqual(animoDe(e, null), 'Tranqui');
+  assert.strictEqual(animoDe(e, { cinco: { pct: 65 } }), 'estresado');
+  assert.strictEqual(animoDe(e, { cinco: { pct: 90 } }), 'panico');
+  assert.strictEqual(animoDe(e, { semana: { pct: 100 } }), 'sinPilas');
+  assert.strictEqual(animoDe(e, null), 'tranqui');
 });
 
 prueba('cerca del límite cada token entristece más', () => {
