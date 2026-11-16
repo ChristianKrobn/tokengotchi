@@ -1,0 +1,4 @@
+# Paquetes generados con `vsce package`
+*.vsix
+node_modules/
+*.tmp

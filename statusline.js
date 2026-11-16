@@ -1,0 +1,94 @@
+#!/usr/bin/env node
+// Barra de estado de Claude Code para el Claudegotchi.
+// Claude Code le pasa por stdin un JSON con rate_limits (Pro/Max/Ultra).
+// Este script:
+//   1. guarda los porcentajes de la sesión de 5 h y de la semana en
+//      ~/.claude/claudegotchi/limites.json, que lee la extensión de VS Code;
+//   2. imprime una línea con la mascota y los límites.
+// Configuración en ~/.claude/settings.json:
+//   "statusLine": { "type": "command", "command": "node \"<ruta>/statusline.js\"" }
+const fs = require('fs');
+const path = require('path');
+const os = require('os');
+
+const base = process.env.CLAUDE_CONFIG_DIR || path.join(os.homedir(), '.claude');
+const dir = path.join(base, 'claudegotchi');
+const ARCHIVO_LIMITES = path.join(dir, 'limites.json');
+const ARCHIVO_MASCOTA = path.join(dir, 'mascota.json');
+
+function leerJson(archivo) {
+  try { return JSON.parse(fs.readFileSync(archivo, 'utf8')); } catch { return null; }
+}
+
+function escribirJson(archivo, datos) {
+  fs.mkdirSync(path.dirname(archivo), { recursive: true });
+  const tmp = archivo + '.' + process.pid + '.tmp';
+  fs.writeFileSync(tmp, JSON.stringify(datos));
+  fs.renameSync(tmp, archivo);
+}
+
+function vigente(ventana, ahoraSeg) {
+  return ventana && typeof ventana.used_percentage === 'number' &&
+    (!ventana.resets_at || ventana.resets_at > ahoraSeg);
+}
+
+// Combina lo nuevo con lo anterior: una ventana puede faltar en un llamado
+// (al empezar la sesión, o porque ya se renovó).
+function combinar(nuevos, previos, ahoraSeg) {
+  const res = {};
+  for (const clave of ['five_hour', 'seven_day']) {
+    const n = nuevos && nuevos[clave];
+    const p = previos && previos[clave];
+    if (n && typeof n.used_percentage === 'number') res[clave] = { used_percentage: n.used_percentage, resets_at: n.resets_at || null };
+    else if (vigente(p, ahoraSeg)) res[clave] = p;
+    else res[clave] = null;
+  }
+  return res;
+}
+
+const DIAS = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
+function hora(seg, conDia) {
+  if (!seg) return '';
+  const d = new Date(seg * 1000);
+  const hm = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+  return conDia ? `${DIAS[d.getDay()]} ${hm}` : hm;
+}
+
+function linea(limites, mascota, ahoraSeg) {
+  const partes = [];
+  if (mascota && mascota.nombre) partes.push(`🍪 ${mascota.nombre} ${mascota.icono || ''}`.trim());
+  else partes.push('🍪 Claudegotchi');
+  const c = limites.five_hour, s = limites.seven_day;
+  if (vigente(c, ahoraSeg)) partes.push(`5h ${Math.round(c.used_percentage)}%` + (c.resets_at ? ` (renueva ${hora(c.resets_at)})` : ''));
+  if (vigente(s, ahoraSeg)) partes.push(`semana ${Math.round(s.used_percentage)}%` + (s.resets_at ? ` (${hora(s.resets_at, true)})` : ''));
+  return partes.join(' · ');
+}
+
+function procesar(texto, ahoraSeg = Math.floor(Date.now() / 1000)) {
+  let datos = {};
+  // Algunas consolas de Windows agregan una marca BOM al principio.
+  const limpio = String(texto || '').replace(/^﻿/, '').trim();
+  try { datos = JSON.parse(limpio || '{}'); } catch { /* entrada vacía o rota */ }
+  const previos = leerJson(ARCHIVO_LIMITES);
+  const limites = combinar(datos.rate_limits, previos, ahoraSeg);
+  if (datos.rate_limits) {
+    try { escribirJson(ARCHIVO_LIMITES, { ...limites, actualizado: Date.now() }); } catch { /* sin permiso: solo mostrar */ }
+  }
+  return linea(limites, leerJson(ARCHIVO_MASCOTA), ahoraSeg);
+}
+
+if (require.main === module) {
+  let entrada = '';
+  let listo = false;
+  const terminar = () => {
+    if (listo) return;
+    listo = true;
+    process.stdout.write(procesar(entrada) + '\n');
+  };
+  process.stdin.setEncoding('utf8');
+  process.stdin.on('data', (c) => (entrada += c));
+  process.stdin.on('end', terminar);
+  setTimeout(terminar, 1500).unref();
+}
+
+module.exports = { combinar, linea, procesar, ARCHIVO_LIMITES, ARCHIVO_MASCOTA };
