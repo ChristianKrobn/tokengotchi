@@ -7,3 +7,5 @@ images/**
 !images/icon.png
 *.vsix
 .gitignore
+package-lock.json
+node_modules/**

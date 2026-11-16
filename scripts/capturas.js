@@ -100,7 +100,16 @@ const TEMA = `:root{--vscode-font-family:"Segoe UI",system-ui,sans-serif;--vscod
 --vscode-dropdown-foreground:#cccccc;--vscode-dropdown-border:#3c3c3c;--vscode-errorForeground:#f85149}
 html,body{background:#181818}`;
 
-function escena({ idioma, estado, limites, actividad, reaccion, menu }) {
+// Mensaje de estado tal como lo manda la extensión (para cambiar de estado en medio de una escena).
+function mensajeEstado(estado, limites) {
+  m.estado = Object.assign(estadoNuevo(), estado);
+  m.limites = limites || null;
+  enviados.length = 0;
+  m.refrescar();
+  return enviados.find((x) => x.tipo === 'estado');
+}
+
+function escena({ idioma, estado, limites, actividad, reaccion, menu, linea }) {
   ajustes.idioma = idioma;
   m.cargarIdioma();
   m.estado = Object.assign(estadoNuevo(), estado);
@@ -120,16 +129,104 @@ window.addEventListener('load', () => {
   for (const x of msgs) window.postMessage(x, '*');
   ${reaccion ? `setTimeout(() => window.postMessage(${JSON.stringify({ tipo: 'reaccion', anim: 'nada', ...reaccion })}, '*'), 300);` : ''}
   ${menu ? `setTimeout(() => document.getElementById('btn-menu').click(), 300);` : ''}
+  ${(linea || []).map((p) => `setTimeout(() => window.postMessage(${JSON.stringify(p.msg)}, '*'), ${p.t});`).join('\n  ')}
 });
 </script>`;
   html = html.replace(/<script nonce="[^"]+" src=/, guion + '<script src=');
   return html;
 }
 
+// Graba la parte de arriba del panel (pantalla + nombre) como GIF animado.
+// Necesita las dependencias de desarrollo gifenc y pngjs (npm install).
+async function grabarGif(chrome, html, archivo, { ancho = 320, alto = 345, escala = 1.5, duracion = 10500, intervalo = 90 } = {}) {
+  const { PNG } = require('pngjs');
+  const { GIFEncoder, quantize, applyPalette } = require('gifenc');
+  const pagina = path.join(tmp, 'gif.html');
+  fs.writeFileSync(pagina, html);
+  const { cdp } = chrome;
+  await cdp('Emulation.setDeviceMetricsOverride', { width: ancho, height: 900, deviceScaleFactor: escala, mobile: false });
+  await cdp('Emulation.setDefaultBackgroundColorOverride', {});
+  await cdp('Page.navigate', { url: pathToFileURL(pagina).href });
+  await espera(250); // que cargue: la escena arranca con el evento load
+  const cuadros = [];
+  const t0 = Date.now();
+  while (Date.now() - t0 < duracion) {
+    const t = Date.now();
+    const r = await cdp('Page.captureScreenshot', { format: 'png', clip: { x: 0, y: 0, width: ancho, height: alto, scale: 1 } });
+    if (r.data) cuadros.push({ t: t - t0, png: Buffer.from(r.data, 'base64') });
+    const resto = intervalo - (Date.now() - t);
+    if (resto > 0) await espera(resto);
+  }
+  // Para revisar: CUADROS=<carpeta> guarda algunos cuadros sueltos como PNG.
+  if (process.env.CUADROS) {
+    for (const ms of [1500, 3200, 7300, 9900]) {
+      const c = cuadros.reduce((a, b) => (Math.abs(b.t - ms) < Math.abs(a.t - ms) ? b : a));
+      fs.writeFileSync(path.join(process.env.CUADROS, `cuadro-${ms}.png`), c.png);
+    }
+  }
+  const gif = GIFEncoder();
+  cuadros.forEach((c, i) => {
+    const img = PNG.sync.read(c.png);
+    const paleta = quantize(img.data, 256);
+    const indices = applyPalette(img.data, paleta);
+    const demora = i + 1 < cuadros.length ? cuadros[i + 1].t - c.t : 1500; // el último cuadro queda un rato
+    gif.writeFrame(indices, img.width, img.height, { palette: paleta, delay: demora, repeat: 0 });
+  });
+  gif.finish();
+  fs.writeFileSync(archivo, gif.bytes());
+  console.log('✔', path.relative(raiz, archivo), `(${cuadros.length} cuadros, ${Math.round(fs.statSync(archivo).size / 1024)} KB)`);
+}
+
+// Escena del GIF (en inglés, para el Marketplace): come, evoluciona, trabaja, saca dos minis,
+// los minis vuelven y festeja.
+function escenaGif(ahora, enHoras) {
+  ajustes.idioma = 'en';
+  m.cargarIdioma();
+  const limites = { cinco: { pct: 38, resetsAt: enHoras(3) }, semana: { pct: 21, resetsAt: enHoras(80) }, actualizado: ahora };
+  const base = { saciedad: 72, felicidad: 80, energia: 82, limpieza: 90, nacimiento: ahora - 20 * 3600e3, tokensHoy: 610000 };
+  const despues = mensajeEstado({ ...base, galletas: 10, saciedad: 90, felicidad: 86, limpieza: 83 }, limites);
+  const f = (clave, vars) => m.t(`frases.${clave}`, vars);
+  const act = (herramienta, agentes, trabajando = true) => ({ tipo: 'actividad', trabajando, herramienta, sesiones: trabajando ? 1 : 0, agentes });
+  const miniA = (h, p) => ({ id: 'a', tipo: 'Explore', descripcion: 'Find TODOs', herramienta: h, pasos: p });
+  const miniB = (h, p) => ({ id: 'b', tipo: 'general-purpose', descripcion: 'Translate docs', herramienta: h, pasos: p });
+  return escena({
+    idioma: 'en',
+    estado: { ...base, galletas: 9 },
+    limites,
+    linea: [
+      { t: 900, msg: { tipo: 'reaccion', anim: 'comer', msg: f('galleta') } },
+      { t: 2500, msg: despues },
+      { t: 2550, msg: { tipo: 'reaccion', anim: 'crecer', msg: f('crecer', { etapa: m.t('etapas.novato') }) } },
+      { t: 4300, msg: act('(leyendo)', []) },
+      { t: 4350, msg: { tipo: 'reaccion', anim: 'mimo', msg: f('prompt') } },
+      { t: 5100, msg: act('Read', []) },
+      { t: 5600, msg: act('Agent', [miniA('(pensando)', 0)]) },
+      { t: 5650, msg: { tipo: 'reaccion', anim: 'mimo', msg: f('agenteSale', { tipo: 'Explore' }) } },
+      { t: 6300, msg: act('Agent', [miniA('Grep', 1), miniB('(pensando)', 0)]) },
+      { t: 7000, msg: act('Edit', [miniA('Grep', 2), miniB('Write', 1)]) },
+      { t: 7700, msg: act('Edit', [miniA('Read', 3), miniB('Write', 2)]) },
+      { t: 8300, msg: act('Edit', [miniB('Write', 3)]) },
+      { t: 8350, msg: { tipo: 'reaccion', anim: 'absorber', msg: f('agenteVuelve', { tipo: 'Explore' }) } },
+      { t: 9000, msg: act('Bash', []) },
+      { t: 9600, msg: act('', [], false) },
+      { t: 9650, msg: { tipo: 'reaccion', anim: 'saltar', msg: `${f('fin')} (${m.t('resumen.herramientas', { n: 7 })}, ${m.t('resumen.minis', { n: 2 })})` } },
+    ],
+  });
+}
+
 async function principal() {
 const chrome = await abrirChrome();
 const ahora = Date.now();
 const enHoras = (h) => Math.floor((ahora + h * 3600e3) / 1000);
+
+if (process.argv.includes('--gif')) {
+  await grabarGif(chrome, escenaGif(ahora, enHoras), path.join(salida, 'demo.gif'));
+  chrome.cerrar();
+  ctx.subscriptions.forEach((x) => x.dispose && x.dispose());
+  await espera(500);
+  try { fs.rmSync(tmp, { recursive: true, force: true }); } catch { /* Chrome todavía suelta archivos */ }
+  process.exit(0);
+}
 
 // 1) Trabajando con minis (español)
 await foto(chrome, escena({

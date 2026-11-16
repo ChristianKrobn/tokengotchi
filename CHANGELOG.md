@@ -4,6 +4,11 @@ All notable changes to Tokengotchi are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project follows [Semantic Versioning](https://semver.org/).
 
+## [0.8.1]
+
+### Added
+- Animated demo GIF at the top of the README (`npm run gif` regenerates it).
+
 ## [0.8.0]
 
 ### Changed

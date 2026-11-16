@@ -9,6 +9,10 @@ Read in English: [README.md](README.md)
 Dale galletas, jugá con ella, mandala a dormir y sacale las migas. Crece a medida que come, se cansa cuando Claude Code gasta tokens, se estresa cuando te acercás a los límites del plan y sigue a Claude Code en vivo mientras trabaja.
 
 <p align="center">
+  <img src="images/demo.gif" width="360" alt="Tokengotchi come una galleta, evoluciona a Tokenmon, trabaja con la laptop mientras salen dos minis (uno por agente) que después vuelven, y festeja">
+</p>
+
+<p align="center">
   <img src="images/trabajando.png" width="260" alt="Tokengotchi trabajando: laptop, cartel de la herramienta y tres minis, uno por agente">
   <img src="images/mascota.png" width="260" alt="Tokengotchi tranquilo, con sus indicadores y los límites de 5 h y semana">
   <img src="images/menu.png" width="260" alt="El menú ☰, en japonés">

@@ -9,6 +9,10 @@ Leer en español: [README.es.md](README.es.md)
 Feed it cookies, play with it, put it to bed and brush off the crumbs. It grows as it eats, gets tired when Claude Code burns through tokens, gets stressed as you approach your plan limits, and follows Claude Code live while it works.
 
 <p align="center">
+  <img src="images/demo.gif" width="360" alt="Tokengotchi eats a cookie, evolves into Tokenmon, works on a laptop while two minis (one per subagent) pop out and come back, then celebrates">
+</p>
+
+<p align="center">
   <img src="images/trabajando.png" width="260" alt="Tokengotchi working: a laptop, a tool chip and three minis, one per subagent">
   <img src="images/mascota.png" width="260" alt="Tokengotchi resting, with its stats and the 5-hour and weekly limits">
   <img src="images/menu.png" width="260" alt="The ☰ menu, in Japanese">
