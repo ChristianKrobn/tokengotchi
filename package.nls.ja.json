@@ -16,7 +16,7 @@
   "config.modo": "げんき・おなか・しあわせが減る原因。",
   "config.modo.tokens": "主に Claude Code のトークン使用量で疲れます。時間の影響は小さめです。",
   "config.modo.tiempo": "クラシックなたまごっち：時間の経過だけで属性が減ります。",
-  "config.tokensPorPunto": "げんきを1ポイント減らす作業量トークン数（おなかも0.66、しあわせも0.5減ります）。小さいほど早く疲れます。作業量 = 入力 + キャッシュ書き込み + 出力×5 + キャッシュ読み込み×0.1。",
+  "config.tokensPorPunto": "消耗1ポイントあたりの作業量トークン数（1ポイントでげんき0.5、おなか1.5、しあわせ0.4が減ります）。小さいほど早く疲れます。作業量 = 入力 + キャッシュ書き込み + 出力×5 + キャッシュ読み込み×0.1。",
   "config.consultarUsageCadaMin": "5時間と週の上限を更新するために `claude -p /usage` を実行する間隔（分）。トークンは消費しません。VS Code ウィンドウがアクティブなときのみ。0 = 手動のみ。",
   "config.rutaClaude": "Claude Code 実行ファイルのパス。空欄 = ~/.local/bin/claude または PATH 上のもの。",
   "config.carpetaClaude": "Claude Code のデータフォルダー。空欄 = CLAUDE_CONFIG_DIR または ~/.claude。",

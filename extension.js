@@ -20,14 +20,15 @@ const RAPIDO_MS = 1500; // lectura de las transcripciones activas, para seguir a
 const FACTOR_TIEMPO = { tokens: 0.25, tiempo: 1 };
 
 // Cuánto baja cada atributo por cada "punto" de tokens (ver tokengotchi.tokensPorPunto).
-const DESGASTE_TOKENS = { energia: 1, saciedad: 0.66, felicidad: 0.5 };
+const DESGASTE_TOKENS = { energia: 0.5, saciedad: 1.5, felicidad: 0.4 };
 
 // Cuánto cambia cada indicador por hora (0 a 100).
 const RITMO = {
   saciedad: -8,
   felicidad: -5,
   energiaDespierto: -4,
-  energiaDormido: +20,
+  energiaDormido: +40,
+  energiaDescanso: +10, // modo tokens: despierto y sin que Claude trabaje
   limpieza: -3,
 };
 
@@ -120,7 +121,8 @@ function animoDe(e, lim) {
 // Avanza el reloj de la mascota hasta "ahora".
 // factor < 1 hace que el tiempo desgaste menos (modo tokens). Dormir recupera igual.
 // energiaPorTiempo = false (modo tokens): estar despierto no gasta energía; solo los tokens.
-function avanzar(e, ahora = Date.now(), factor = 1, energiaPorTiempo = true) {
+// descansando = true (modo tokens, Claude sin trabajar): recupera energía de a poco aunque esté despierto.
+function avanzar(e, ahora = Date.now(), factor = 1, energiaPorTiempo = true, descansando = false) {
   const h = Math.min(Math.max(0, (ahora - e.ultimo) / HORA), 48);
   const hd = h * factor;
   e.saciedad = limitar(e.saciedad + RITMO.saciedad * hd);
@@ -129,7 +131,7 @@ function avanzar(e, ahora = Date.now(), factor = 1, energiaPorTiempo = true) {
   if (e.saciedad < 25) tristeza += 5;
   if (e.limpieza < 30) tristeza += 4;
   e.felicidad = limitar(e.felicidad - tristeza * hd);
-  const gastoDespierto = energiaPorTiempo ? RITMO.energiaDespierto * hd : 0;
+  const gastoDespierto = energiaPorTiempo ? RITMO.energiaDespierto * hd : descansando ? RITMO.energiaDescanso * h : 0;
   e.energia = limitar(e.energia + (e.durmiendo ? RITMO.energiaDormido * h : gastoDespierto));
   const hoy = new Date(ahora).toDateString();
   if (e.diaTokens !== hoy) { e.diaTokens = hoy; e.tokensHoy = 0; }
@@ -333,7 +335,9 @@ class Mascota {
 
   // En modo tokens, estar despierto no gasta energía: eso lo hacen solo los tokens.
   avanzarReloj() {
-    avanzar(this.estado, Date.now(), this.factorTiempo(), this.modo() === 'tiempo');
+    const tokens = this.modo() === 'tokens';
+    const descansando = tokens && !(this.actividad && this.actividad.trabajando());
+    avanzar(this.estado, Date.now(), this.factorTiempo(), !tokens, descansando);
   }
 
   guardar() {
@@ -464,7 +468,7 @@ class Mascota {
     if (pctAntes === null) return;
     // La sesión se renovó: bajó de golpe.
     if (pctAntes >= 30 && pct <= pctAntes - 25) {
-      this.estado.energia = limitar(this.estado.energia + 30);
+      this.estado.energia = limitar(this.estado.energia + 40);
       this.estado.felicidad = limitar(this.estado.felicidad + 10);
       this.mostrar({ frase: 'renovado', anim: 'saltar' }, true);
     } else if (pctAntes < 85 && pct >= 85) {

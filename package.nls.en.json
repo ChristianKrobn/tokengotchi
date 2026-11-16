@@ -16,7 +16,7 @@
   "config.modo": "What drains energy, fullness and happiness.",
   "config.modo.tokens": "Claude Code token usage tires it out the most; time matters little.",
   "config.modo.tiempo": "Classic tamagotchi: only the passage of time lowers the stats.",
-  "config.tokensPorPunto": "Effort tokens that cost 1 energy point (also lowers fullness by 0.66 and happiness by 0.5). Lower = tires faster. Effort = input + cache write + output x5 + cache read x0.1.",
+  "config.tokensPorPunto": "Effort tokens per wear point (each point takes 0.5 energy, 1.5 fullness and 0.4 happiness). Lower = tires faster. Effort = input + cache write + output x5 + cache read x0.1.",
   "config.consultarUsageCadaMin": "How often (in minutes) to run `claude -p /usage` to update the 5 h and weekly limits (uses no tokens). Only while the VS Code window is focused. 0 = manual only.",
   "config.rutaClaude": "Path to the Claude Code executable. Empty = ~/.local/bin/claude or whichever is on the PATH.",
   "config.carpetaClaude": "Claude Code data folder. Empty = CLAUDE_CONFIG_DIR or ~/.claude.",

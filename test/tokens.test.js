@@ -58,9 +58,9 @@ prueba('el lector ignora la historia vieja y cuenta solo lo nuevo', () => {
 prueba('los tokens cansan, dan hambre y ponen triste', () => {
   const e = estadoNuevo();
   const r = aplicarTokens(e, { esfuerzo: 200000, crudos: 1500000, mensajes: 10 }, 40000);
-  assert.strictEqual(e.energia, 75);
-  assert.strictEqual(Math.round(e.saciedad * 10) / 10, 66.7);
-  assert.strictEqual(e.felicidad, 67.5);
+  assert.strictEqual(e.energia, 77.5);
+  assert.strictEqual(e.saciedad, 62.5);
+  assert.strictEqual(e.felicidad, 68);
   assert.strictEqual(e.tokensHoy, 1500000);
   assert.strictEqual(r.anim, 'agotado');
 });
@@ -74,7 +74,7 @@ prueba('trabajar cansado entristece el doble', () => {
   const e = estadoNuevo();
   e.energia = 10;
   aplicarTokens(e, { esfuerzo: 40000, crudos: 1, mensajes: 1 }, 40000);
-  assert.strictEqual(e.felicidad, 69);
+  assert.strictEqual(Math.round(e.felicidad * 10) / 10, 69.2);
 });
 
 prueba('usar tokens lo despierta', () => {

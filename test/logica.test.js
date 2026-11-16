@@ -100,7 +100,21 @@ prueba('modo tokens: dormir igual recupera energía', () => {
   const e = estadoNuevo();
   e.energia = 20; e.durmiendo = true;
   avanzar(e, e.ultimo + 3600 * 1000, 0.25, false);
-  assert.strictEqual(e.energia, 40);
+  assert.strictEqual(e.energia, 60);
+});
+
+prueba('modo tokens: descansando (Claude sin trabajar) recupera energía', () => {
+  const e = estadoNuevo();
+  e.energia = 30;
+  avanzar(e, e.ultimo + 2 * 3600 * 1000, 0.25, false, true);
+  assert.strictEqual(e.energia, 50);
+});
+
+prueba('modo tokens: mientras Claude trabaja, despierto no recupera', () => {
+  const e = estadoNuevo();
+  e.energia = 30;
+  avanzar(e, e.ultimo + 2 * 3600 * 1000, 0.25, false, false);
+  assert.strictEqual(e.energia, 30);
 });
 
 console.log(`\n${ok} pruebas OK`);

@@ -33,8 +33,11 @@ function parsearUsage(texto, ahora = new Date()) {
     return { used_percentage: parseFloat(m[1]), resets_at: m[2] ? parsearFecha(m[2], ahora) : null };
   };
   const res = {
-    five_hour: ventana(/Current session:\s*([\d.]+)%\s*used(?:\s*[·•-]\s*resets\s+([^(\n]+))?/i),
-    seven_day: ventana(/Current week \(all models\):\s*([\d.]+)%\s*used(?:\s*[·•-]\s*resets\s+([^(\n]+))?/i),
+    // Tolera texto extra antes de los dos puntos ("Current session (5h):") y que falte "used".
+    five_hour: ventana(/Current session[^:\n]*:\s*([\d.]+)\s*%(?:\s*used)?(?:\s*[·•|,-]\s*resets\s+([^(\n]+))?/i),
+    // Primero la semana de todos los modelos; si no está, la primera "Current week" que aparezca.
+    seven_day: ventana(/Current week \(all models\)[^:\n]*:\s*([\d.]+)\s*%(?:\s*used)?(?:\s*[·•|,-]\s*resets\s+([^(\n]+))?/i)
+      || ventana(/Current week[^:\n]*:\s*([\d.]+)\s*%(?:\s*used)?(?:\s*[·•|,-]\s*resets\s+([^(\n]+))?/i),
   };
   return res.five_hour || res.seven_day ? res : null;
 }

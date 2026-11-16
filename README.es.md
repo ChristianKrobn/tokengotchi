@@ -44,7 +44,7 @@ Todos los indicadores van de 0 a 100.
 |---|---|---|
 | 🍪 Saciedad | 8 por hora | Galleta (+18) |
 | ❤️ Felicidad | 5 por hora; más rápido si tiene hambre o está sucio | Jugar (+15), galleta (+6), clic sobre la mascota (+2), guardar un archivo (+2), limpiar (+3) |
-| ⚡ Energía | Modo `tokens`: solo los tokens de Claude Code. Modo `tiempo`: 4 por hora despierto y 12 por jugar | Dormir (+20 por hora; se despierta solo al llenarse); renovación de la sesión de 5 h (+30) |
+| ⚡ Energía | Modo `tokens`: solo los tokens de Claude Code. Modo `tiempo`: 4 por hora despierto y 12 por jugar | Dormir (+40 por hora; se despierta solo al llenarse); descansar mientras Claude no trabaja (+10 por hora, modo `tokens`); renovación de la sesión de 5 h (+30) |
 | ✨ Limpieza | 3 por hora y 7 por galleta (migas) | Limpiar (vuelve a 100) |
 
 - Si está llena (saciedad ≥ 95), no quiere más galletas y se enoja un poco.
@@ -71,7 +71,7 @@ En el modo `tokens` (el predeterminado), lo que más cansa a la mascota es lo qu
 esfuerzo = entrada + escritura de caché + salida × 5 + lectura de caché × 0,1
 ```
 
-- Cada `tokengotchi.tokensPorPunto` de esfuerzo (**40.000** por defecto) le saca **1 de energía, 0,66 de saciedad y 0,5 de felicidad**.
+- Cada `tokengotchi.tokensPorPunto` de esfuerzo (**40.000** por defecto) le saca **0,5 de energía, 1,5 de saciedad y 0,4 de felicidad**.
 - Si trabaja con menos de 20 de energía, la felicidad baja el doble. Cuanto más cerca estás de un límite del plan, más tristeza le da cada token (hasta el doble).
 - Si Claude se pone a laburar mientras duerme, se despierta (y no le gusta).
 - La primera vez no cuenta la historia vieja: arranca desde que instalaste la extensión. Lo que se use con VS Code cerrado se descuenta al volver a abrirlo.
@@ -88,7 +88,7 @@ Claude Code informa el **porcentaje usado** de la sesión de 5 horas y del lími
 | En pánico 😱 (tiembla) | ≥ 85 % | ≥ 90 % |
 | Sin pilas | 100 % | 100 % |
 
-- Cuando la sesión de 5 h se renueva, se recupera: +30 de energía y +10 de felicidad.
+- Cuando la sesión de 5 h se renueva, se recupera: +40 de energía y +10 de felicidad.
 - Al pasar el 80 % de la sesión o de la semana, te avisa con una notificación que dice cuándo se renueva.
 - El panel muestra las dos barras con la hora de renovación; la barra de estado muestra el % de la sesión.
 
@@ -132,7 +132,7 @@ Todos están en la paleta de comandos, bajo **Tokengotchi**.
 |---|---|---|
 | `tokengotchi.idioma` | `auto` | Idioma de la mascota: `auto`, `es`, `en`, `zh-cn`, `pt-br`, `fr`, `ja`. `auto` usa el idioma de VS Code. |
 | `tokengotchi.modo` | `tokens` | Qué baja los indicadores: `tokens` (el uso de Claude Code) o `tiempo` (solo el reloj, clásico). |
-| `tokengotchi.tokensPorPunto` | `40000` | Tokens de esfuerzo que cuestan 1 punto de energía (mínimo 1000). Más bajo = se cansa más rápido. |
+| `tokengotchi.tokensPorPunto` | `40000` | Tokens de esfuerzo por punto de desgaste: 0,5 de energía, 1,5 de saciedad y 0,4 de felicidad (mínimo 1000). Más bajo = se cansa más rápido. |
 | `tokengotchi.consultarUsageCadaMin` | `15` | Minutos entre consultas automáticas a `/usage`, solo con la ventana activa. `0` = solo a mano. |
 | `tokengotchi.rutaClaude` | `""` | Ruta al ejecutable de Claude Code. Vacío = `~/.local/bin/claude` o el que esté en el PATH. |
 | `tokengotchi.carpetaClaude` | `""` | Carpeta de datos de Claude Code. Vacío = `CLAUDE_CONFIG_DIR` o `~/.claude`. |

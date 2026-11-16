@@ -16,7 +16,7 @@
   "config.modo": "Ce qui fait baisser l'énergie, la satiété et le bonheur.",
   "config.modo.tokens": "C'est surtout l'utilisation de tokens de Claude Code qui le fatigue ; le temps compte peu.",
   "config.modo.tiempo": "Tamagotchi classique : seul le temps qui passe fait baisser les attributs.",
-  "config.tokensPorPunto": "Tokens d'effort qui coûtent 1 point d'énergie (fait aussi baisser la satiété de 0,66 et le bonheur de 0,5). Plus bas = il se fatigue plus vite. Effort = entrée + écriture de cache + sortie x5 + lecture de cache x0,1.",
+  "config.tokensPorPunto": "Tokens d'effort par point d'usure (chaque point retire 0,5 d'énergie, 1,5 de satiété et 0,4 de bonheur). Plus bas = il se fatigue plus vite. Effort = entrée + écriture de cache + sortie x5 + lecture de cache x0,1.",
   "config.consultarUsageCadaMin": "Toutes les combien de minutes lancer `claude -p /usage` pour mettre à jour les limites 5 h et semaine (ne consomme pas de tokens). Seulement quand la fenêtre VS Code est active. 0 = manuel uniquement.",
   "config.rutaClaude": "Chemin de l'exécutable Claude Code. Vide = ~/.local/bin/claude ou celui du PATH.",
   "config.carpetaClaude": "Dossier de données de Claude Code. Vide = CLAUDE_CONFIG_DIR ou ~/.claude.",

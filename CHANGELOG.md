@@ -4,6 +4,18 @@ All notable changes to Tokengotchi are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project follows [Semantic Versioning](https://semver.org/).
 
+## [0.8.2]
+
+### Changed
+- Rebalanced `tokens` mode: each wear point now takes 0.5 energy (was 1), 1.5 fullness (was 0.66) and 0.4 happiness (was 0.5), so hunger follows the work and energy lasts longer.
+- Sleeping recovers 40 energy per hour (was 20); a 5-hour session reset gives +40 (was +30).
+
+### Added
+- Resting: in `tokens` mode, while Claude is idle the pet recovers 10 energy per hour even when awake.
+
+### Fixed
+- `/usage` parsing tolerates small format changes (extra text before the colon, a missing "used", a weekly line other than "all models").
+
 ## [0.8.1]
 
 ### Added

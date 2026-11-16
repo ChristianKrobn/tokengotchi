@@ -44,7 +44,7 @@ All stats go from 0 to 100.
 |---|---|---|
 | 🍪 Fullness | 8 per hour | Cookie (+18) |
 | ❤️ Happiness | 5 per hour; faster when hungry or dirty | Play (+15), cookie (+6), click the pet (+2), save a file (+2), clean (+3) |
-| ⚡ Energy | `tokens` mode: only Claude Code tokens. `time` mode: 4 per hour awake and 12 per play | Sleep (+20 per hour, wakes up by itself when full); a 5 h session reset (+30) |
+| ⚡ Energy | `tokens` mode: only Claude Code tokens. `time` mode: 4 per hour awake and 12 per play | Sleep (+40 per hour, wakes up by itself when full); resting while Claude is idle (+10 per hour, `tokens` mode); a 5 h session reset (+40) |
 | ✨ Cleanliness | 3 per hour and 7 per cookie (crumbs) | Clean (back to 100) |
 
 - When it is full (fullness ≥ 95) it refuses cookies and gets a little grumpy.
@@ -71,7 +71,7 @@ In `tokens` mode (the default), Claude Code's work is what tires the pet the mos
 effort = input + cache write + output × 5 + cache read × 0.1
 ```
 
-- Every `tokengotchi.tokensPorPunto` effort tokens (default **40,000**) take **1 energy, 0.66 fullness and 0.5 happiness**.
+- Every `tokengotchi.tokensPorPunto` effort tokens (default **40,000**) take **0.5 energy, 1.5 fullness and 0.4 happiness**.
 - If it works with less than 20 energy, happiness drops twice as fast. The closer you are to a plan limit, the more each token saddens it (up to double).
 - If Claude starts working while it sleeps, it wakes up (and does not like it).
 - The first run does not count old history: it starts from the moment the extension is installed. Usage that happened while VS Code was closed is applied when you reopen it.
@@ -88,7 +88,7 @@ Claude Code reports the **percentage used** of the 5-hour session and of the wee
 | Panicking 😱 (shakes) | ≥ 85 % | ≥ 90 % |
 | Out of juice | 100 % | 100 % |
 
-- When the 5 h session resets, it recovers: +30 energy and +10 happiness.
+- When the 5 h session resets, it recovers: +40 energy and +10 happiness.
 - Above 80 % of the session or the week, a notification tells you when it resets.
 - The panel shows both bars with their reset time; the status bar shows the session %.
 
@@ -132,7 +132,7 @@ All commands are in the Command Palette under **Tokengotchi**.
 |---|---|---|
 | `tokengotchi.idioma` | `auto` | Pet language: `auto`, `es`, `en`, `zh-cn`, `pt-br`, `fr`, `ja`. `auto` uses the VS Code language. |
 | `tokengotchi.modo` | `tokens` | What drains the stats: `tokens` (Claude Code usage) or `tiempo` (time only, classic). |
-| `tokengotchi.tokensPorPunto` | `40000` | Effort tokens that cost 1 energy point (minimum 1000). Lower = tires faster. |
+| `tokengotchi.tokensPorPunto` | `40000` | Effort tokens per wear point: 0.5 energy, 1.5 fullness and 0.4 happiness (minimum 1000). Lower = tires faster. |
 | `tokengotchi.consultarUsageCadaMin` | `15` | Minutes between automatic `/usage` queries, only while the window is focused. `0` = manual only. |
 | `tokengotchi.rutaClaude` | `""` | Path to the Claude Code executable. Empty = `~/.local/bin/claude` or whichever is on the PATH. |
 | `tokengotchi.carpetaClaude` | `""` | Claude Code data folder. Empty = `CLAUDE_CONFIG_DIR` or `~/.claude`. |

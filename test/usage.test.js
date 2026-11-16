@@ -48,6 +48,12 @@ What's contributing to your limits usage?
     assert.strictEqual(new Date(parsearFecha('Jan 2, 9am', dic) * 1000).getFullYear(), 2027);
   });
 
+  await prueba('tolera variaciones del formato', () => {
+    const r = parsearUsage('Current session (5h): 40 % · resets Nov 16, 3pm\nCurrent week (Opus): 9% used', ahora);
+    assert.strictEqual(r.five_hour.used_percentage, 40);
+    assert.strictEqual(r.seven_day.used_percentage, 9, 'sin "all models" usa la primera semana');
+  });
+
   await prueba('salida sin porcentajes devuelve null', () => {
     assert.strictEqual(parsearUsage('Error: not logged in'), null);
   });

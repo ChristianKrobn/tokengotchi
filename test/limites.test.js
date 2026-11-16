@@ -100,8 +100,8 @@ prueba('cerca del límite cada token entristece más', () => {
   const a = estadoNuevo(), b = estadoNuevo();
   aplicarTokens(a, { esfuerzo: 400000, crudos: 1, mensajes: 1 }, 40000, 0);
   aplicarTokens(b, { esfuerzo: 400000, crudos: 1, mensajes: 1 }, 40000, 100);
-  assert.strictEqual(70 - a.felicidad, 5);
-  assert.strictEqual(70 - b.felicidad, 10);
+  assert.strictEqual(70 - a.felicidad, 4);
+  assert.strictEqual(70 - b.felicidad, 8);
 });
 
 console.log(`\n${ok} pruebas OK`);
