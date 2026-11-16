@@ -1,10 +1,10 @@
 # Próximos pasos
 
-Estado al 15/11/2026: **Tokengotchi 0.8.0 publicado** en el [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=krobn.tokengotchi) y en [GitHub](https://github.com/ChristianKrobn/tokengotchi). La 0.8.1 (GIF animado en el README) quedó subida y en verificación.
+Estado al 15/11/2026: **Tokengotchi 0.8.1 publicado** en el [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=krobn.tokengotchi) y en [GitHub](https://github.com/ChristianKrobn/tokengotchi).
 
 ## Inmediato
 
-- [ ] Confirmar que la 0.8.1 pasó la verificación y que el GIF se ve arriba de la página del Marketplace.
+- [x] La 0.8.1 pasó la verificación y el GIF se ve arriba de la página del Marketplace.
 
 ## Publicación
 
