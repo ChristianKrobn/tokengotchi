@@ -1,11 +1,15 @@
 # Próximos pasos
 
-Estado al 16/11/2026: **Tokengotchi 0.8.1 publicado** en el [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=krobn.tokengotchi). La **0.8.2** está en GitHub y armada (`tokengotchi-0.8.2.vsix`), pero **sin publicar en el Marketplace**: la idea es esperar a resolver la cuenta del trabajo y sacar todo en una sola versión.
+Estado al 09/12/2026: **Tokengotchi 0.9.0 publicado y aprobado** en el [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=krobn.tokengotchi). Incluye lo de la 0.8.2, que nunca salió sola al Marketplace.
 
 ## Inmediato
 
 - [x] La 0.8.1 pasó la verificación y el GIF se ve arriba de la página del Marketplace.
 - [x] 0.8.2: nuevo balance del modo `tokens` (energía −0,5, saciedad −1,5, felicidad −0,4 por punto; dormir +40/h; descanso +10/h con Claude sin trabajar; sesión renovada +40) y lectura de `/usage` más tolerante.
+- [x] 0.9.0: dibujos (sol o CCito), voz opcional y vida propia (ocio y quejas). La voz se probó en VS Code con Windows.
+- [ ] **Crédito de CCito**: hoy dice "un colaborador", sin nombre, porque todavía no dio su OK. Si lo da, poner el nombre en el `CHANGELOG` (y donde corresponda) en la próxima versión.
+- [ ] **Resto del parche CCito** (`Downloads\CCito.patch`), sin decidir: el refactor de las reglas a `reglas.js`/`reglas.json` y el arreglo de `statusline.js` para que una sesión quieta no pise el % de cuota más nuevo de otra. La mascota de escritorio y el chat con `claude -p` quedan afuera.
+- [ ] Probar la voz en Mac y Linux (usa `speechSynthesis` de la vista; si no anda, plan B: voz del sistema desde la extensión).
 - [ ] Probar el balance nuevo un par de días y ajustar si hace falta (`DESGASTE_TOKENS` y `RITMO` en `extension.js`, o el ajuste `tokengotchi.tokensPorPunto`).
 - [ ] **Cuenta del trabajo: `/usage` no anda bien.** Falta ver qué devuelve ahí:
   - en esa cuenta, correr `claude -p --no-session-persistence /usage` y guardar la salida (tapando el nombre de la empresa);
@@ -13,7 +17,7 @@ Estado al 16/11/2026: **Tokengotchi 0.8.1 publicado** en el [VS Code Marketplace
   - con eso, adaptar `parsearUsage` en `usage.js` y sumar una prueba en `test/usage.test.js` con esa salida.
   - Posibles causas: plan Team/Enterprise con otro formato (por ejemplo gasto en dólares en vez de %), sin límite semanal, o el `claude` de esa cuenta en otra ruta (`tokengotchi.rutaClaude`).
 - [ ] **Usage credits (extra usage) bloqueados en la cuenta del trabajo**: los habilita o bloquea el administrador de la organización; la extensión no los usa ni los puede activar. Idea: si `/usage` informa que están bloqueados, mostrarlo en el panel ("créditos bloqueados por tu organización").
-- [ ] Después de lo anterior: subir `version`, actualizar `CHANGELOG.md`, armar el `.vsix` y publicarlo con **Update** en el panel del publicador.
+- [ ] Cuando se resuelva lo de la cuenta del trabajo: sacarlo en una versión nueva (ciclo de abajo).
 
 ## Publicación
 
@@ -26,7 +30,7 @@ Estado al 16/11/2026: **Tokengotchi 0.8.1 publicado** en el [VS Code Marketplace
   - un lector de su historial local (equivalente a `tokens.js`), que genere los mismos eventos (`prompt`, `herramienta`, `agenteNuevo`, `resultado`, `finTurno`, `tokens`);
   - si tiene límites de uso, un lector de esos límites (equivalente a `usage.js` / `limites.js`);
   - un ajuste para elegir qué herramientas seguir.
-- [ ] Ideas sueltas: evoluciones alternativas según cómo se use (más agentes, más tokens, más galletas), logros, resumen semanal de tokens, sonidos opcionales.
+- [ ] Ideas sueltas: evoluciones alternativas según cómo se use (más agentes, más tokens, más galletas), logros, resumen semanal de tokens, sonidos opcionales (además de la voz), más dibujos de fábrica.
 
 ## Robustez (puntos frágiles conocidos)
 
