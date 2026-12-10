@@ -29,8 +29,11 @@ Feed it cookies, play with it, put it to bed and brush off the crumbs. It grows 
 - 🔔 **Notifications** when it is hungry, sleepy or covered in crumbs, and at 80 % of a limit.
 - 💾 **Reward on save**: saving files makes it happy (at most once every 5 minutes).
 - 📊 **Status bar item** with name, face and 5 h usage; it spins while Claude is working.
+- 🎨 **Two looks** to choose from: the classic orange sun or CCito, a teal square with a light-up helmet.
+- 🔊 **Optional voice** (off by default): it reads out what it says, or only what matters, with the system voice.
+- 🥱 **Idle life**: after a while with nothing going on it yawns, plays with a ball, whistles or stretches, and complains when it needs something.
 - 🌐 **6 languages**, including the VS Code commands and settings.
-- ☰ **Menu** in the panel for language, mode, limits, settings and starting over.
+- ☰ **Menu** in the panel for language, mode, look, voice, limits, settings and starting over.
 
 ## How it works
 
@@ -138,6 +141,10 @@ All commands are in the Command Palette under **Tokengotchi**.
 | `tokengotchi.carpetaClaude` | `""` | Claude Code data folder. Empty = `CLAUDE_CONFIG_DIR` or `~/.claude`. |
 | `tokengotchi.avisos` | `true` | Notifications when the pet is hungry, sleepy or covered in crumbs. |
 | `tokengotchi.premiarAlGuardar` | `true` | Saving files makes the pet happy (at most once every 5 minutes). |
+| `tokengotchi.dibujo` | `sol` | How the pet looks: `sol` (the orange sun) or `ccito` (teal square with a light-up helmet). |
+| `tokengotchi.voz` | `no` | Read its lines out loud: `no`, `avisos` (only when Claude finishes a long task, it gets tired or limits get close) or `todo`. |
+| `tokengotchi.vozVolumen` | `70` | Voice volume, 0 to 100. |
+| `tokengotchi.ocio` | `true` | Idle animations (yawning, ball, whistling...) and complaints when a stat is low. |
 
 ## Languages
 
@@ -178,6 +185,7 @@ The line looks like `🍪 Claude 😄 · 5h 42% (resets 18:30) · week 18% (Mon 
 - The Claude Code panel inside VS Code does not seem to run the statusLine; it only updates when you use Claude Code from a terminal. `/usage` and the `~/.claude.json` cache still work.
 - The `/usage` output is parsed from its English text. If Claude Code changes that text, the query may stop working.
 - An interrupted turn has no end event: the pet stops "working" after 90 seconds without activity.
+- The voice uses the voices installed on your system and only speaks while the pet panel is open. If there is no voice for your language, it may use another one or stay silent.
 
 ## Contributing translations
 

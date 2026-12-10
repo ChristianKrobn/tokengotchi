@@ -149,6 +149,10 @@
     ],
     "idioma": [
       "Agora eu falo português! 🇧🇷"
+    ],
+    "voz": [
+      "Pronto, agora eu falo!",
+      "Oi! Agora você me escuta."
     ]
   },
   "resumen": {
@@ -223,7 +227,14 @@
       "usage": "Consultar limites agora",
       "ajustes": "Abrir configurações",
       "reiniciar": "Começar do zero",
-      "acerca": "Tokengotchi v{v}: um mascote que vive com o Claude Code."
+      "acerca": "Tokengotchi v{v}: um mascote que vive com o Claude Code.",
+      "dibujo": "Visual",
+      "dibujoSol": "Tokengotchi (o sol)",
+      "dibujoCcito": "CCito (o do capacete)",
+      "voz": "Voz",
+      "vozNo": "Sem voz",
+      "vozAvisos": "Só o importante",
+      "vozTodo": "Tudo o que ele diz"
     }
   },
   "herramientas": {
@@ -290,5 +301,59 @@
   "statusline": {
     "renueva": "renova {h}",
     "semana": "semana"
+  },
+  "ocio": {
+    "bostezo": [
+      "Aaaah... que preguiça.",
+      "Aaaah... alguém tem um café?",
+      "Bocejo e sigo, bocejo e sigo."
+    ],
+    "pelota": [
+      "Como ninguém brinca comigo, brinco sozinho.",
+      "Cabeçadas! Vamos ver se chego a cem.",
+      "Olha, embaixadinha de cabeça."
+    ],
+    "silbar": [
+      "♪ Fiu fiu fiuuu ♪",
+      "♪ Assobio baixinho pra não atrapalhar ♪",
+      "♪ Tarará... ♪"
+    ],
+    "estirar": [
+      "Hmmm, hora de esticar os bits.",
+      "Alongamento de mascote: um, dois...",
+      "Estico o corpinho, que estou duro."
+    ],
+    "mirar": [
+      "Tem alguém aí? Alô?",
+      "Olho pra todo lado... nem um commit.",
+      "Todo mundo foi almoçar?"
+    ],
+    "vuelta": [
+      "Cambalhota! Nota dez.",
+      "Uma pirueta pra acordar. Opa!",
+      "Olha essa volta, mais limpa que um refactor."
+    ]
+  },
+  "quejas": {
+    "hambre": [
+      "Ei, estou com fome. Um biscoitinho?",
+      "Minha barriga ronca em hexadecimal.",
+      "Estou na reserva, me passa um biscoito."
+    ],
+    "sucio": [
+      "Estou cheio de migalhas, me limpa?",
+      "Tenho mais migalhas que um teclado de escritório.",
+      "Me passa um paninho, que vergonha."
+    ],
+    "sueno": [
+      "Estou acabado, me deixa dormir um pouco.",
+      "Meus olhinhos estão fechando...",
+      "Preciso de uma soneca urgente."
+    ],
+    "triste": [
+      "Ninguém me dá atenção...",
+      "Estou pra baixo. Vamos brincar um pouquinho?",
+      "Snif... um carinho cairia bem."
+    ]
   }
 }

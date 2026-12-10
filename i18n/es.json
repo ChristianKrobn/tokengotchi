@@ -149,6 +149,10 @@
     ],
     "idioma": [
       "¡Ahora hablo español! 🇦🇷"
+    ],
+    "voz": [
+      "¡Listo, ahora te hablo!",
+      "¡Hola! Ahora me escuchás."
     ]
   },
   "resumen": {
@@ -223,7 +227,14 @@
       "usage": "Consultar límites ahora",
       "ajustes": "Abrir ajustes",
       "reiniciar": "Empezar de cero",
-      "acerca": "Tokengotchi v{v}: una mascota que vive con Claude Code."
+      "acerca": "Tokengotchi v{v}: una mascota que vive con Claude Code.",
+      "dibujo": "Dibujo",
+      "dibujoSol": "Tokengotchi (el sol)",
+      "dibujoCcito": "CCito (el del casco)",
+      "voz": "Voz",
+      "vozNo": "Sin voz",
+      "vozAvisos": "Solo lo importante",
+      "vozTodo": "Todo lo que dice"
     }
   },
   "herramientas": {
@@ -290,5 +301,59 @@
   "statusline": {
     "renueva": "renueva {h}",
     "semana": "semana"
+  },
+  "ocio": {
+    "bostezo": [
+      "Aaaauuh... qué fiaca.",
+      "Uaaah... ¿alguien tiene un mate?",
+      "Bostezo y sigo, bostezo y sigo."
+    ],
+    "pelota": [
+      "Como nadie me da bola, juego solo.",
+      "¡Cabecitas! A ver si llego a cien.",
+      "Jueguito con la cabeza, mirá."
+    ],
+    "silbar": [
+      "♪ Fiu fiu fiuuu ♪",
+      "♪ Silbo bajito para no molestar ♪",
+      "♪ Tarará... ♪"
+    ],
+    "estirar": [
+      "Mmmm, a estirar los bits.",
+      "Elongación de mascota: uno, dos...",
+      "Estiro el cuerpito, que estoy duro."
+    ],
+    "mirar": [
+      "¿Hay alguien? ¿Hola?",
+      "Miro para todos lados... ni un commit.",
+      "¿Se fueron todos a almorzar?"
+    ],
+    "vuelta": [
+      "¡Vuelta carnero! Diez puntos.",
+      "Una pirueta para despabilarme. ¡Opa!",
+      "Mirá esta vuelta, más prolija que un refactor."
+    ]
+  },
+  "quejas": {
+    "hambre": [
+      "Che, tengo hambre. ¿Una galletita?",
+      "Me suenan las tripas en hexadecimal.",
+      "Estoy en reserva, pasame una galleta."
+    ],
+    "sucio": [
+      "Estoy lleno de migas, ¿me limpiás?",
+      "Tengo más migas que un teclado de oficina.",
+      "Pasame un trapito, que doy vergüenza."
+    ],
+    "sueno": [
+      "Estoy fundido, dejame dormir un rato.",
+      "Se me cierran los ojitos...",
+      "Necesito una siesta urgente."
+    ],
+    "triste": [
+      "Nadie me da bola...",
+      "Estoy bajón. ¿Jugamos un ratito?",
+      "Snif... un mimito no vendría mal."
+    ]
   }
 }

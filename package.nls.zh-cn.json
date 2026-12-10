@@ -21,5 +21,14 @@
   "config.rutaClaude": "Claude Code 可执行文件的路径。留空 = ~/.local/bin/claude 或 PATH 中的那个。",
   "config.carpetaClaude": "Claude Code 的数据文件夹。留空 = CLAUDE_CONFIG_DIR 或 ~/.claude。",
   "config.avisos": "宠物饿了、困了或满身饼干屑时发送通知提醒。",
-  "config.premiarAlGuardar": "保存文件会让宠物开心（最多每 5 分钟一次）。"
+  "config.premiarAlGuardar": "保存文件会让宠物开心（最多每 5 分钟一次）。",
+  "config.dibujo": "宠物的外观。",
+  "config.dibujo.sol": "经典的橙色太阳。",
+  "config.dibujo.ccito": "CCito：戴着发光头盔的青绿色小方块。",
+  "config.voz": "宠物是否朗读它说的话（使用系统语音，仅在视图打开时）。",
+  "config.voz.no": "不发声。",
+  "config.voz.avisos": "只说重要的：Claude 完成长任务、宠物累了或接近限额时。",
+  "config.voz.todo": "说的每句话。",
+  "config.vozVolumen": "语音音量（0 到 100）。",
+  "config.ocio": "闲着一段时间时会自己打哈欠、玩耍或吹口哨；缺东西时会抱怨。"
 }

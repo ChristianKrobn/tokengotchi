@@ -21,5 +21,14 @@
   "config.rutaClaude": "Claude Code 実行ファイルのパス。空欄 = ~/.local/bin/claude または PATH 上のもの。",
   "config.carpetaClaude": "Claude Code のデータフォルダー。空欄 = CLAUDE_CONFIG_DIR または ~/.claude。",
   "config.avisos": "ペットがおなかをすかせたとき、眠いとき、くずだらけのときに通知します。",
-  "config.premiarAlGuardar": "ファイルを保存するとペットが喜びます（最大で5分に1回）。"
+  "config.premiarAlGuardar": "ファイルを保存するとペットが喜びます（最大で5分に1回）。",
+  "config.dibujo": "マスコットの見た目。",
+  "config.dibujo.sol": "いつものオレンジの太陽。",
+  "config.dibujo.ccito": "CCito：光るヘルメットをかぶった青緑の四角。",
+  "config.voz": "マスコットのセリフを読み上げるかどうか（システムの音声を使用、ビューが開いているときのみ）。",
+  "config.voz.no": "音声なし。",
+  "config.voz.avisos": "大事なことだけ：Claude が長い作業を終えたとき、疲れたとき、上限が近いとき。",
+  "config.voz.todo": "話すことすべて。",
+  "config.vozVolumen": "音声の音量（0〜100）。",
+  "config.ocio": "しばらく暇だと、あくびしたり遊んだり口笛を吹いたりし、何か足りないと文句を言います。"
 }

@@ -149,6 +149,10 @@
     ],
     "idioma": [
       "Now I speak English! 🇺🇸"
+    ],
+    "voz": [
+      "Done, now I can talk!",
+      "Hi! Now you can hear me."
     ]
   },
   "resumen": {
@@ -223,7 +227,14 @@
       "usage": "Check limits now",
       "ajustes": "Open settings",
       "reiniciar": "Start over",
-      "acerca": "Tokengotchi v{v}: a pet that lives with Claude Code."
+      "acerca": "Tokengotchi v{v}: a pet that lives with Claude Code.",
+      "dibujo": "Look",
+      "dibujoSol": "Tokengotchi (the sun)",
+      "dibujoCcito": "CCito (the helmet one)",
+      "voz": "Voice",
+      "vozNo": "No voice",
+      "vozAvisos": "Only what matters",
+      "vozTodo": "Everything it says"
     }
   },
   "herramientas": {
@@ -290,5 +301,59 @@
   "statusline": {
     "renueva": "resets {h}",
     "semana": "week"
+  },
+  "ocio": {
+    "bostezo": [
+      "Yaaawn... so lazy.",
+      "Yaaawn... anyone got coffee?",
+      "Yawn and carry on."
+    ],
+    "pelota": [
+      "Nobody plays with me, so I play alone.",
+      "Headers! Let's see if I get to a hundred.",
+      "Look, keepy-uppy with my head."
+    ],
+    "silbar": [
+      "♪ Whee-oo-whee ♪",
+      "♪ Whistling softly so I don't bother you ♪",
+      "♪ La-di-da... ♪"
+    ],
+    "estirar": [
+      "Mmmm, time to stretch my bits.",
+      "Pet stretching: one, two...",
+      "Stretching out, I'm all stiff."
+    ],
+    "mirar": [
+      "Anybody there? Hello?",
+      "Looking around... not a single commit.",
+      "Did everyone go to lunch?"
+    ],
+    "vuelta": [
+      "Somersault! Ten points.",
+      "A little spin to wake up. Hup!",
+      "Check this flip, cleaner than a refactor."
+    ]
+  },
+  "quejas": {
+    "hambre": [
+      "Hey, I'm hungry. A cookie?",
+      "My tummy is rumbling in hexadecimal.",
+      "Running on empty, pass me a cookie."
+    ],
+    "sucio": [
+      "I'm covered in crumbs, clean me?",
+      "I have more crumbs than an office keyboard.",
+      "Grab a cloth, this is embarrassing."
+    ],
+    "sueno": [
+      "I'm beat, let me sleep a bit.",
+      "My eyes keep closing...",
+      "I urgently need a nap."
+    ],
+    "triste": [
+      "Nobody pays attention to me...",
+      "I'm feeling down. Play with me a little?",
+      "Sniff... a pat wouldn't hurt."
+    ]
   }
 }

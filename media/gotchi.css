@@ -227,6 +227,48 @@ body.noche .codigo { color: #c9c2ff; }
   padding: 0 4px; border-radius: 6px; white-space: nowrap; max-width: 90px; overflow: hidden; text-overflow: ellipsis;
 }
 
+/* ---- Dibujos: el sol (de siempre) y CCito (cuadradito con casco de luces) ---- */
+.solo-ccito { display: none; }
+body.dibujo-ccito .solo-ccito { display: inline; }
+body.dibujo-ccito .solo-sol { display: none; }
+body.dibujo-ccito { --tinta: #12324a; }
+body.dibujo-ccito .pantalla { border-color: #2c9a7c; }
+body.dibujo-ccito #corona { transform: translateY(-34px); }
+.cc-pata { fill: #2c9a7c; }
+.cc-cuerpo { fill: #5fd3b0; stroke: #2c9a7c; stroke-width: 3; }
+.mini .cc-cuerpo { stroke-width: 1.5; }
+.cc-reflejo { fill: #fff; opacity: .3; }
+.cc-casco { fill: #22263a; stroke: #3a4160; stroke-width: 2; }
+.mini .cc-casco { stroke-width: 1; }
+.cc-brillo { fill: none; stroke: #fff; stroke-width: 3; opacity: .25; stroke-linecap: round; }
+.cc-visera { fill: #2e3448; }
+.cc-luz, #ccCresta path { fill: #fff; animation: luces 11.2s linear infinite; }
+#ccCresta path { stroke: #fff; stroke-width: 1.5; stroke-linejoin: round; filter: drop-shadow(0 0 4px rgb(255 255 255 / .8)); }
+body.trabajando .cc-luz, body.trabajando #ccCresta path { animation-duration: 2.8s; }
+body.noche .cc-luz, body.noche #ccCresta path { animation: none; fill: #5b6380; stroke: #5b6380; filter: none; }
+@keyframes luces {
+  0%, 14% { fill: #fff; } 20%, 28% { fill: #a8e2ff; } 34%, 43% { fill: #b4f5c0; } 48%, 57% { fill: #ffb0b8; }
+  62%, 71% { fill: #fff4a8; } 77%, 86% { fill: #ffd2a0; } 91%, 100% { fill: #dcc0ff; }
+}
+
+/* ---- Ocio: cosas que hace solo cuando no pasa nada, y gestos de queja ---- */
+#cuerpo.bostezo { animation: bostezo 3.5s ease; }
+#cuerpo.estirar { animation: estirar 3.5s ease; }
+#cuerpo.vuelta { animation: vuelta 1.2s ease; }
+#cuerpo.suspiro { animation: suspiro 2.5s ease; }
+#cuerpo.cabecear { animation: cabecear .8s ease-in-out infinite; }
+@keyframes bostezo { 30%, 70% { transform: scale(.96, 1.08); } }
+@keyframes estirar { 25% { transform: scale(.88, 1.22) rotate(-6deg); } 50% { transform: scale(.88, 1.22) rotate(6deg); } 75% { transform: scale(.9, 1.18) rotate(-4deg); } }
+@keyframes vuelta { 30% { transform: translateY(-26px) rotate(160deg); } 60% { transform: translateY(-20px) rotate(330deg); } 100% { transform: rotate(360deg); } }
+@keyframes suspiro { 40%, 60% { transform: translateY(5px) scale(1.03, .94); } }
+@keyframes cabecear { 50% { transform: translateY(-5px); } }
+.pelota { fill: #fff; stroke: #e0567a; stroke-width: 2; }
+.pelota-raya { fill: none; stroke: #3ba0ff; stroke-width: 2; stroke-linecap: round; }
+#pelota { animation: rebote .8s ease-in-out infinite; }
+@keyframes rebote { 0%, 100% { transform: translateY(0); animation-timing-function: ease-out; } 50% { transform: translateY(-42px); animation-timing-function: ease-in; } }
+body.ocio-mirar #ojos { animation: mirar 4s steps(1) infinite; }
+@keyframes mirar { 0% { transform: translateX(-5px); } 25% { transform: translateX(5px); } 50% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+
 .version { text-align: center; font-size: .75em; color: var(--vscode-descriptionForeground); opacity: .8; font-variant-numeric: tabular-nums; }
 
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

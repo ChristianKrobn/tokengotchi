@@ -20,7 +20,25 @@
     abierta: 'M86 126 q14 26 28 0 z',
     triste: 'M88 138 q12 -10 24 0',
     dormida: 'M95 134 q5 3 10 0',
+    bostezo: 'M87 122 q13 36 26 0 z',
+    silbo: 'M96 130 q4 7 8 0 z',
   };
+
+  // CCito: la cresta de rayos de luz y las luces del casco.
+  const cresta = $('ccCresta');
+  for (let ang = -64; ang <= 64; ang += 16) {
+    const p = document.createElementNS(NS, 'path');
+    p.setAttribute('d', 'M91 66 C93 34 97 14 100 4 C103 14 107 34 109 66 Z');
+    p.setAttribute('transform', `rotate(${ang} 100 88)`);
+    cresta.appendChild(p);
+  }
+  const luces = $('ccLuces');
+  for (let i = 0; i < 6; i++) {
+    const c = document.createElementNS(NS, 'circle');
+    c.setAttribute('cx', String(61 + i * 16)); c.setAttribute('cy', '84'); c.setAttribute('r', '4');
+    c.setAttribute('class', 'cc-luz');
+    luces.appendChild(c);
+  }
 
   // Rayos de la chispa alrededor del cuerpo.
   const rayos = $('rayos');
@@ -83,9 +101,19 @@
     $('btn-dormir').textContent = e.durmiendo ? t('ui.botones.despertar') : t('ui.botones.dormir');
     document.body.classList.toggle('noche', e.durmiendo);
 
+    // Dibujo, voz y ocio.
+    for (const d of ['sol', 'ccito']) document.body.classList.toggle('dibujo-' + d, m.dibujo === d);
+    if (voz.nivel !== m.voz && m.voz === 'no' && 'speechSynthesis' in window) speechSynthesis.cancel();
+    voz.nivel = m.voz || 'no';
+    voz.volumen = (m.vozVolumen ?? 70) / 100;
+    ocioActivo = m.ocio !== false;
+    if (!ocioActivo) terminarOcio();
+
     // El menú refleja los ajustes actuales.
-    const sel = $('sel-idioma');
-    if (sel && m.idioma && sel.value !== m.idioma) sel.value = m.idioma;
+    for (const [id, valor] of [['sel-idioma', m.idioma], ['sel-dibujo', m.dibujo], ['sel-voz', m.voz]]) {
+      const sel = $(id);
+      if (sel && valor && sel.value !== valor) sel.value = valor;
+    }
     const radio = $(m.modo === 'tiempo' ? 'modo-tiempo' : 'modo-tokens');
     if (radio) radio.checked = true;
 
@@ -152,13 +180,16 @@
 
   function animar(clase, ms) {
     const c = $('cuerpo');
-    c.classList.remove('comer', 'saltar', 'mimo', 'no', 'crecer', 'agotado');
+    c.classList.remove('comer', 'saltar', 'mimo', 'no', 'crecer', 'agotado', 'bostezo', 'estirar', 'vuelta', 'suspiro', 'cabecear');
     void c.getBoundingClientRect();
     c.classList.add(clase);
     setTimeout(() => c.classList.remove(clase), ms);
   }
 
   function reaccionar(r) {
+    terminarOcio();
+    ultimaAccion = Date.now();
+    hablar(r.msg, r.importante);
     if (!ultimo) { decir(r.msg); return; }
     animando = true;
     const terminar = (ms) => setTimeout(() => { animando = false; cara(ultimo.estado); }, ms);
@@ -198,6 +229,118 @@
     decir(r.msg);
     terminar(1000);
   }
+
+  // ---- Voz: la del sistema, a través del navegador de la vista ----
+
+  const voz = { nivel: 'no', volumen: 0.7 };
+  const LANG_VOZ = { es: 'es', en: 'en', fr: 'fr', ja: 'ja', 'pt-br': 'pt-BR', 'zh-cn': 'zh-CN' };
+  function elegirVoz(lang) {
+    const voces = speechSynthesis.getVoices();
+    const l = lang.toLowerCase();
+    return voces.find((v) => v.lang.toLowerCase() === l)
+      || voces.find((v) => v.lang.toLowerCase().startsWith(l.split('-')[0])) || null;
+  }
+  // importante: con el nivel "avisos" solo se lee lo importante.
+  function hablar(texto, importante) {
+    if (!texto || !('speechSynthesis' in window)) return;
+    if (voz.nivel === 'no' || (voz.nivel === 'avisos' && !importante) || voz.volumen <= 0) return;
+    const limpio = String(texto).replace(/[\p{Extended_Pictographic}\u{FE0F}\u{200D}♪♫]/gu, '').replace(/\s+/g, ' ').trim();
+    if (!limpio) return;
+    try {
+      const u = new SpeechSynthesisUtterance(limpio);
+      u.lang = LANG_VOZ[T.codigo] || 'es';
+      const v = elegirVoz(u.lang);
+      if (v) u.voice = v;
+      u.volume = voz.volumen;
+      speechSynthesis.cancel();
+      speechSynthesis.speak(u);
+    } catch { /* sin voz en este sistema */ }
+  }
+  // Algunas plataformas cargan las voces tarde.
+  if ('speechSynthesis' in window) speechSynthesis.getVoices();
+
+  // ---- Ocio y quejas: si no pasa nada, hace cosas solo; si algo le falta, se queja ----
+
+  const OCIO_TRAS_MS = 3 * 60 * 1000;
+  const QUEJA_CADA_MS = 8 * 60 * 1000;
+  const OCIOS = {
+    bostezo: { ms: 3500, cuerpo: 'bostezo', boca: 'bostezo' },
+    pelota: { ms: 6500, cuerpo: 'cabecear' },
+    silbar: { ms: 5000, boca: 'silbo' },
+    estirar: { ms: 3500, cuerpo: 'estirar' },
+    mirar: { ms: 4000 },
+    vuelta: { ms: 1200, cuerpo: 'vuelta' },
+  };
+  const QUEJAS = [['saciedad', 'hambre', 'no'], ['limpieza', 'sucio', 'no'], ['energia', 'sueno', 'bostezo'], ['felicidad', 'triste', 'suspiro']];
+  let ocioActivo = true;
+  let ultimaAccion = Date.now();
+  let proxOcio = 0;
+  let ocio = null; // { fin, timer, notas }
+  const ultimaQueja = {};
+  const inicio = Date.now();
+
+  const unaDe = (lista) => (Array.isArray(lista) && lista.length ? lista[Math.floor(Math.random() * lista.length)] : '');
+  const globoVisible = () => !$('globo').classList.contains('oculto');
+
+  function terminarOcio() {
+    if (!ocio) return;
+    clearTimeout(ocio.timer);
+    clearInterval(ocio.notas);
+    ocio = null;
+    $('cuerpo').classList.remove('bostezo', 'estirar', 'vuelta', 'suspiro', 'cabecear');
+    $('pelota').classList.add('oculto');
+    document.body.classList.remove('ocio-mirar');
+    $('boca').classList.remove('relleno');
+    animando = false;
+    if (ultimo) cara(ultimo.estado);
+  }
+
+  function empezarOcio(tipo) {
+    const o = OCIOS[tipo];
+    animando = true;
+    ocio = { timer: setTimeout(terminarOcio, o.ms) };
+    if (o.cuerpo) $('cuerpo').classList.add(o.cuerpo);
+    if (o.boca) { $('boca').setAttribute('d', BOCA[o.boca]); $('boca').classList.add('relleno'); }
+    if (tipo === 'bostezo') { $('ojos').classList.add('oculto'); $('ojosDormidos').classList.remove('oculto'); }
+    if (tipo === 'pelota') $('pelota').classList.remove('oculto');
+    if (tipo === 'mirar') document.body.classList.add('ocio-mirar');
+    if (tipo === 'silbar') { efecto(['♪', '♫'], 2); ocio.notas = setInterval(() => efecto(['♪', '♫'], 1), 700); }
+    const frase = unaDe((T.ocio || {})[tipo]);
+    decir(frase);
+    hablar(frase, false);
+  }
+
+  function quejarse(clave, gesto) {
+    ultimaQueja[clave] = Date.now();
+    const frase = unaDe((T.quejas || {})[clave]);
+    if (gesto === 'no') animar('no', 500);
+    else {
+      animando = true;
+      ocio = { timer: setTimeout(terminarOcio, gesto === 'bostezo' ? 3500 : 2500) };
+      $('cuerpo').classList.add(gesto);
+      if (gesto === 'bostezo') {
+        $('boca').setAttribute('d', BOCA.bostezo); $('boca').classList.add('relleno');
+        $('ojos').classList.add('oculto'); $('ojosDormidos').classList.remove('oculto');
+      }
+    }
+    decir(frase);
+    hablar(frase, false);
+  }
+
+  setInterval(() => {
+    if (!ocioActivo || document.hidden || !ultimo || animando || ocio || globoVisible()) return;
+    const e = ultimo.estado;
+    if (e.durmiendo) return;
+    const ahora = Date.now();
+    // Quejas: una por vez, cada atributo como mucho cada 8 min, y no apenas se abre la vista.
+    if (ahora - inicio > 60000) {
+      const bajos = QUEJAS.filter(([attr, clave]) => e[attr] <= 25 && ahora - (ultimaQueja[clave] || 0) >= QUEJA_CADA_MS);
+      if (bajos.length) { const [, clave, gesto] = unaDe(bajos); quejarse(clave, gesto); return; }
+    }
+    if (trabajando || minis.size || ahora - ultimaAccion < OCIO_TRAS_MS || ahora < proxOcio) return;
+    proxOcio = ahora + 45000 + Math.random() * 60000;
+    empezarOcio(unaDe(Object.keys(OCIOS)));
+  }, 5000);
 
   // ---- Actividad en vivo de Claude Code ----
 
@@ -241,8 +384,10 @@
     while (usados.has(lugar) && lugar < LUGARES.length - 1) lugar++;
     const el = document.createElement('div');
     el.className = 'mini naciendo';
-    el.innerHTML = '<svg viewBox="0 0 60 60" aria-hidden="true"><g class="mini-rayos"></g>'
-      + '<circle cx="30" cy="31" r="15" class="piel"/>'
+    el.innerHTML = '<svg viewBox="0 0 60 60" aria-hidden="true">'
+      + '<g class="solo-sol"><g class="mini-rayos"></g><circle cx="30" cy="31" r="15" class="piel"/></g>'
+      + '<g class="solo-ccito"><rect x="17" y="18" width="26" height="25" rx="5" class="cc-cuerpo"/>'
+      + '<path d="M18 26 C18 18 24 14 30 14 C36 14 42 18 42 26 Z" class="cc-casco"/></g>'
       + '<ellipse cx="25" cy="29" rx="2.6" ry="3.3" class="tinta"/><ellipse cx="35" cy="29" rx="2.6" ry="3.3" class="tinta"/>'
       + '<path d="M26 36 q4 3 8 0" class="trazo-mini"/></svg>'
       + '<span class="mini-herr"></span><span class="mini-nombre"></span>';
@@ -278,6 +423,7 @@
 
   function pintarActividad(a) {
     trabajando = !!a.trabajando;
+    if (trabajando) { ultimaAccion = Date.now(); if (ocio) terminarOcio(); }
     document.body.classList.toggle('trabajando', trabajando);
     $('laptop').classList.toggle('oculto', !trabajando);
 
@@ -332,7 +478,9 @@
   btnMenu.addEventListener('click', (ev) => { ev.stopPropagation(); abrirMenu(menu.hidden); });
   document.addEventListener('click', (ev) => { if (!menu.hidden && !menu.contains(ev.target)) abrirMenu(false); });
   document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && !menu.hidden) { abrirMenu(false); btnMenu.focus(); } });
-  $('sel-idioma').addEventListener('change', (ev) => vscode.postMessage({ tipo: 'config', clave: 'idioma', valor: ev.target.value }));
+  for (const clave of ['idioma', 'dibujo', 'voz']) {
+    $('sel-' + clave).addEventListener('change', (ev) => vscode.postMessage({ tipo: 'config', clave, valor: ev.target.value }));
+  }
   for (const id of ['modo-tokens', 'modo-tiempo']) {
     $(id).addEventListener('change', (ev) => { if (ev.target.checked) vscode.postMessage({ tipo: 'config', clave: 'modo', valor: ev.target.value }); });
   }

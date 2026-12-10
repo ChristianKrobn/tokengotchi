@@ -41,6 +41,11 @@ const ETAPAS = [
 
 const ANIMOS_MAL = ['hambre', 'triste', 'sueno', 'migas'];
 const ANIMOS_ESTRES = ['estresado', 'panico', 'sinPilas'];
+const DIBUJOS = ['sol', 'ccito'];
+const VOCES = ['no', 'avisos', 'todo'];
+// Con la voz en "avisos" solo se leen estas frases (y el fin de una tarea larga).
+const FRASES_IMPORTANTES = ['agotado', 'despertado', 'llamado', 'renovado', 'estres', 'panico', 'crecer', 'voz'];
+const TAREA_LARGA_MS = 20000;
 
 function formatoTokens(n) {
   if (n >= 1e6) return (n / 1e6).toFixed(1).replace('.0', '') + 'M';
@@ -238,7 +243,11 @@ class Mascota {
         this.refrescar();
         setTimeout(() => this.mostrar({ frase: 'idioma', anim: 'saltar' }, true), 400);
       }
-      if (ev.affectsConfiguration('tokengotchi.modo')) this.refrescar();
+      if (['modo', 'dibujo', 'vozVolumen', 'ocio'].some((k) => ev.affectsConfiguration(`tokengotchi.${k}`))) this.refrescar();
+      if (ev.affectsConfiguration('tokengotchi.voz')) {
+        this.refrescar();
+        if (this.voz() !== 'no') setTimeout(() => this.mostrar({ frase: 'voz', anim: 'saltar' }, true), 300);
+      }
     }));
 
     this.actualizarLimites(true);
@@ -304,6 +313,16 @@ class Mascota {
 
   modo() {
     return this.config().get('modo', 'tokens') === 'tiempo' ? 'tiempo' : 'tokens';
+  }
+
+  dibujo() {
+    const d = this.config().get('dibujo', 'sol');
+    return DIBUJOS.includes(d) ? d : 'sol';
+  }
+
+  voz() {
+    const v = this.config().get('voz', 'no');
+    return VOCES.includes(v) ? v : 'no';
   }
 
   factorTiempo() {
@@ -421,7 +440,7 @@ class Mascota {
           if (r.agentes) partes.push(this.t(r.agentes === 1 ? 'resumen.mini' : 'resumen.minis', { n: r.agentes }));
           if (r.crudos && !pesado) partes.push(this.t('resumen.tokens', { n }));
           if (partes.length) msg += ` (${partes.join(', ')})`;
-          reaccion = { msg, anim: pesado ? 'agotado' : 'saltar' };
+          reaccion = { msg, anim: pesado ? 'agotado' : 'saltar', importante: r.duracion > TAREA_LARGA_MS };
           break;
         }
         default:
@@ -536,14 +555,15 @@ class Mascota {
     this.mostrar(r, nombre === 'guardar');
   }
 
-  // r = { frase, vars, anim } o { msg, anim }.
+  // r = { frase, vars, anim } o { msg, anim }. importante: con la voz en "avisos", se lee.
   mostrar(r, silencioso) {
     if (!r) return;
     const vars = Object.assign({}, r.vars);
     if (vars.etapaId) vars.etapa = this.t(`etapas.${vars.etapaId}`);
     const msg = r.msg || (r.frase ? this.i18n.frase(r.frase, vars) : '');
     if (this.vista && this.vista.visible) {
-      this.vista.webview.postMessage({ tipo: 'reaccion', msg, anim: r.anim });
+      const importante = !!r.importante || FRASES_IMPORTANTES.includes(r.frase);
+      this.vista.webview.postMessage({ tipo: 'reaccion', msg, anim: r.anim, importante });
     } else if (msg && !silencioso) {
       vscode.window.setStatusBarMessage(`${this.nombreEtapa(etapaDe(this.estado))}: ${msg}`, 4000);
     }
@@ -615,6 +635,10 @@ class Mascota {
         tokensHoy: formatoTokens(e.tokensHoy),
         modo: this.modo(),
         idioma: this.config().get('idioma', 'auto'),
+        dibujo: this.dibujo(),
+        voz: this.voz(),
+        vozVolumen: Math.max(0, Math.min(100, Number(this.config().get('vozVolumen', 70)) || 0)),
+        ocio: this.config().get('ocio', true) !== false,
       });
     }
   }
@@ -655,7 +679,12 @@ class Mascota {
     this.dibujarVista();
     vista.webview.onDidReceiveMessage((m) => {
       if (m.tipo === 'listo') { this.refrescar(); this.enviarActividad(); return; }
-      if (m.tipo === 'config' && (m.clave === 'idioma' || m.clave === 'modo')) { this.cambiarAjuste(m.clave, m.valor); return; }
+      if (m.tipo === 'config') {
+        const validos = { dibujo: DIBUJOS, voz: VOCES };
+        const ok = m.clave === 'idioma' || m.clave === 'modo' || (validos[m.clave] && validos[m.clave].includes(m.valor));
+        if (ok) this.cambiarAjuste(m.clave, m.valor);
+        return;
+      }
       if (m.tipo !== 'accion') return;
       if (m.accion === 'usage') this.consultarLimites(true);
       else if (m.accion === 'ajustes') vscode.commands.executeCommand('tokengotchi.ajustes');
@@ -680,6 +709,11 @@ class Mascota {
     const opcionesIdioma = [{ codigo: 'auto', nombre: this.t('ui.menu.idiomaAuto') }].concat(disponibles())
       .map((i) => `<option value="${i.codigo}"${i.codigo === idiomaActual ? ' selected' : ''}>${escapar(i.nombre)}</option>`).join('');
     const modo = this.modo();
+    const opciones = (lista, actual, rotulo) => lista
+      .map((v) => `<option value="${v}"${v === actual ? ' selected' : ''}>${rotulo(v)}</option>`).join('');
+    const dibujo = this.dibujo();
+    const opcionesDibujo = opciones(DIBUJOS, dibujo, (v) => t(`ui.menu.dibujo${v === 'sol' ? 'Sol' : 'Ccito'}`));
+    const opcionesVoz = opciones(VOCES, this.voz(), (v) => t(`ui.menu.voz${v[0].toUpperCase()}${v.slice(1)}`));
     return `<!doctype html>
 <html lang="${this.i18n.codigo}">
 <head>
@@ -689,7 +723,7 @@ class Mascota {
 <link rel="stylesheet" href="${css}">
 <title>Tokengotchi</title>
 </head>
-<body>
+<body class="dibujo-${dibujo}">
   <div class="carcasa">
     <div class="pantalla" id="pantalla">
       <div class="globo oculto" id="globo"></div>
@@ -697,8 +731,21 @@ class Mascota {
       <svg id="bicho" viewBox="0 0 200 200" role="img" aria-label="${t('ui.ariaMascota')}">
         <g id="escala">
           <g class="flotar"><g id="cuerpo">
-            <g id="rayos"></g>
-            <circle cx="100" cy="112" r="56" class="piel"/>
+            <g class="solo-sol">
+              <g id="rayos"></g>
+              <circle cx="100" cy="112" r="56" class="piel"/>
+            </g>
+            <g class="solo-ccito">
+              <rect x="62" y="162" width="22" height="16" rx="7" class="cc-pata"/>
+              <rect x="116" y="162" width="22" height="16" rx="7" class="cc-pata"/>
+              <rect x="44" y="70" width="112" height="98" rx="18" class="cc-cuerpo"/>
+              <rect x="54" y="90" width="10" height="40" rx="5" class="cc-reflejo"/>
+              <g id="ccCresta"></g>
+              <path d="M50 88 C50 54 74 42 100 42 C126 42 150 54 150 88 Z" class="cc-casco"/>
+              <path d="M64 70 C68 56 80 50 92 48" class="cc-brillo"/>
+              <rect x="46" y="76" width="108" height="16" rx="8" class="cc-visera"/>
+              <g id="ccLuces"></g>
+            </g>
             <g id="corona" class="oculto">
               <path d="M78 62 l6 -18 l10 12 l6 -16 l6 16 l10 -12 l6 18 z" class="oro"/>
             </g>
@@ -726,6 +773,10 @@ class Mascota {
           </g></g>
         </g>
         <g id="migas"></g>
+        <g id="pelota" class="oculto">
+          <circle cx="166" cy="178" r="9" class="pelota"/>
+          <path d="M157 178 h18 M166 169 q-6 9 0 18" class="pelota-raya"/>
+        </g>
         <text id="zzz" x="150" y="60" class="oculto">z Z</text>
       </svg>
       <div class="efectos" id="efectos"></div>
@@ -742,6 +793,10 @@ class Mascota {
         <div class="menu-titulo">⚙️ ${t('ui.menu.modo')}</div>
         <label class="menu-opcion"><input type="radio" name="modo" id="modo-tokens" value="tokens"${modo === 'tokens' ? ' checked' : ''}> ${t('ui.menu.modoTokens')}</label>
         <label class="menu-opcion"><input type="radio" name="modo" id="modo-tiempo" value="tiempo"${modo === 'tiempo' ? ' checked' : ''}> ${t('ui.menu.modoTiempo')}</label>
+        <label class="menu-titulo" for="sel-dibujo">🎨 ${t('ui.menu.dibujo')}</label>
+        <select id="sel-dibujo">${opcionesDibujo}</select>
+        <label class="menu-titulo" for="sel-voz">🔊 ${t('ui.menu.voz')}</label>
+        <select id="sel-voz">${opcionesVoz}</select>
         <div class="menu-titulo">🧰 ${t('ui.menu.acciones')}</div>
         <button class="menu-item" id="menu-usage" role="menuitem" data-accion="usage">🔄 ${t('ui.menu.usage')}</button>
         <button class="menu-item" id="menu-ajustes" role="menuitem" data-accion="ajustes">🔧 ${t('ui.menu.ajustes')}</button>

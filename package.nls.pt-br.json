@@ -21,5 +21,14 @@
   "config.rutaClaude": "Caminho do executável do Claude Code. Vazio = ~/.local/bin/claude ou o que estiver no PATH.",
   "config.carpetaClaude": "Pasta de dados do Claude Code. Vazio = CLAUDE_CONFIG_DIR ou ~/.claude.",
   "config.avisos": "Avisar com uma notificação quando o mascote estiver com fome, sono ou cheio de migalhas.",
-  "config.premiarAlGuardar": "Salvar arquivos deixa o mascote feliz (no máximo uma vez a cada 5 minutos)."
+  "config.premiarAlGuardar": "Salvar arquivos deixa o mascote feliz (no máximo uma vez a cada 5 minutos).",
+  "config.dibujo": "A aparência do mascote.",
+  "config.dibujo.sol": "O sol laranja de sempre.",
+  "config.dibujo.ccito": "CCito: o quadradinho verde-água com capacete de luzes.",
+  "config.voz": "Se o mascote lê em voz alta o que diz (com a voz do sistema, só com a visualização aberta).",
+  "config.voz.no": "Sem voz.",
+  "config.voz.avisos": "Só o importante: quando o Claude termina uma tarefa longa, quando ele se cansa ou os limites estão perto.",
+  "config.voz.todo": "Tudo o que ele diz.",
+  "config.vozVolumen": "Volume da voz (0 a 100).",
+  "config.ocio": "Quando fica um tempo sem nada para fazer, boceja, brinca ou assobia sozinho; e reclama quando falta algo."
 }

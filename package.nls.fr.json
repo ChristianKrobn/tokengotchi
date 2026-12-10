@@ -21,5 +21,14 @@
   "config.rutaClaude": "Chemin de l'exécutable Claude Code. Vide = ~/.local/bin/claude ou celui du PATH.",
   "config.carpetaClaude": "Dossier de données de Claude Code. Vide = CLAUDE_CONFIG_DIR ou ~/.claude.",
   "config.avisos": "Envoyer une notification quand le compagnon a faim, sommeil ou est plein de miettes.",
-  "config.premiarAlGuardar": "Sauvegarder des fichiers rend le compagnon content (au plus une fois toutes les 5 minutes)."
+  "config.premiarAlGuardar": "Sauvegarder des fichiers rend le compagnon content (au plus une fois toutes les 5 minutes).",
+  "config.dibujo": "L'apparence de la mascotte.",
+  "config.dibujo.sol": "Le soleil orange de toujours.",
+  "config.dibujo.ccito": "CCito : le petit carré turquoise au casque lumineux.",
+  "config.voz": "La mascotte lit à voix haute ce qu'elle dit (avec la voix du système, seulement quand la vue est ouverte).",
+  "config.voz.no": "Sans voix.",
+  "config.voz.avisos": "Seulement l'important : quand Claude termine une longue tâche, quand elle est fatiguée ou que les limites approchent.",
+  "config.voz.todo": "Tout ce qu'elle dit.",
+  "config.vozVolumen": "Volume de la voix (0 à 100).",
+  "config.ocio": "Quand elle n'a rien à faire, elle bâille, joue ou siffle toute seule, et se plaint quand il lui manque quelque chose."
 }

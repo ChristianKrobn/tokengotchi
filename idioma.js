@@ -69,7 +69,7 @@ class Traductor {
   // Lo que necesita la vista (se manda una vez, al dibujarla).
   paraVista() {
     const d = this.datos;
-    return { codigo: this.codigo, ui: d.ui, herramientas: d.herramientas, animo: d.animo, etapas: d.etapas, dias: d.dias };
+    return { codigo: this.codigo, ui: d.ui, herramientas: d.herramientas, animo: d.animo, etapas: d.etapas, dias: d.dias, ocio: d.ocio, quejas: d.quejas };
   }
 }
 

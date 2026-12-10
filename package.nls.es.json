@@ -21,5 +21,14 @@
   "config.rutaClaude": "Ruta del ejecutable de Claude Code. Vacío = ~/.local/bin/claude o el que esté en el PATH.",
   "config.carpetaClaude": "Carpeta de datos de Claude Code. Vacío = CLAUDE_CONFIG_DIR o ~/.claude.",
   "config.avisos": "Avisar con una notificación cuando la mascota tiene hambre, sueño o está llena de migas.",
-  "config.premiarAlGuardar": "Guardar archivos pone contenta a la mascota (como mucho una vez cada 5 minutos)."
+  "config.premiarAlGuardar": "Guardar archivos pone contenta a la mascota (como mucho una vez cada 5 minutos).",
+  "config.dibujo": "Cómo se ve la mascota.",
+  "config.dibujo.sol": "El sol naranja de siempre.",
+  "config.dibujo.ccito": "CCito: el cuadradito verde agua con casco de luces.",
+  "config.voz": "Si la mascota lee en voz alta lo que dice (con la voz del sistema, solo con la vista abierta).",
+  "config.voz.no": "Sin voz.",
+  "config.voz.avisos": "Solo lo importante: cuando Claude termina una tarea larga, se cansa o se acerca a los límites.",
+  "config.voz.todo": "Todo lo que dice.",
+  "config.vozVolumen": "Volumen de la voz (0 a 100).",
+  "config.ocio": "Cuando está un rato sin nada que hacer, bosteza, juega o silba solo; y se queja cuando algo le falta."
 }

@@ -21,5 +21,14 @@
   "config.rutaClaude": "Path to the Claude Code executable. Empty = ~/.local/bin/claude or whichever is on the PATH.",
   "config.carpetaClaude": "Claude Code data folder. Empty = CLAUDE_CONFIG_DIR or ~/.claude.",
   "config.avisos": "Show a notification when the pet is hungry, sleepy or covered in crumbs.",
-  "config.premiarAlGuardar": "Saving files makes the pet happy (at most once every 5 minutes)."
+  "config.premiarAlGuardar": "Saving files makes the pet happy (at most once every 5 minutes).",
+  "config.dibujo": "How the pet looks.",
+  "config.dibujo.sol": "The classic orange sun.",
+  "config.dibujo.ccito": "CCito: the little teal square with a light-up helmet.",
+  "config.voz": "Whether the pet reads what it says out loud (with the system voice, only while the view is open).",
+  "config.voz.no": "No voice.",
+  "config.voz.avisos": "Only what matters: when Claude finishes a long task, the pet gets tired or limits get close.",
+  "config.voz.todo": "Everything it says.",
+  "config.vozVolumen": "Voice volume (0 to 100).",
+  "config.ocio": "When idle for a while it yawns, plays or whistles on its own, and complains when it needs something."
 }

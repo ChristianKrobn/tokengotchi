@@ -149,6 +149,10 @@
     ],
     "idioma": [
       "Maintenant je parle français ! 🇫🇷"
+    ],
+    "voz": [
+      "Voilà, maintenant je parle !",
+      "Salut ! Maintenant tu m'entends."
     ]
   },
   "resumen": {
@@ -223,7 +227,14 @@
       "usage": "Vérifier les limites",
       "ajustes": "Ouvrir les paramètres",
       "reiniciar": "Repartir de zéro",
-      "acerca": "Tokengotchi v{v} : un compagnon qui vit avec Claude Code."
+      "acerca": "Tokengotchi v{v} : un compagnon qui vit avec Claude Code.",
+      "dibujo": "Apparence",
+      "dibujoSol": "Tokengotchi (le soleil)",
+      "dibujoCcito": "CCito (celui au casque)",
+      "voz": "Voix",
+      "vozNo": "Sans voix",
+      "vozAvisos": "Seulement l'important",
+      "vozTodo": "Tout ce qu'il dit"
     }
   },
   "herramientas": {
@@ -290,5 +301,59 @@
   "statusline": {
     "renueva": "renouv. {h}",
     "semana": "semaine"
+  },
+  "ocio": {
+    "bostezo": [
+      "Aaaah... quelle flemme.",
+      "Aaaah... quelqu'un a un café ?",
+      "Je bâille et je continue."
+    ],
+    "pelota": [
+      "Personne ne joue avec moi, alors je joue seul.",
+      "Des têtes ! Voyons si j'arrive à cent.",
+      "Regarde, je jongle avec la tête."
+    ],
+    "silbar": [
+      "♪ Fiou fiou fiouuu ♪",
+      "♪ Je siffle doucement pour ne pas déranger ♪",
+      "♪ Tralala... ♪"
+    ],
+    "estirar": [
+      "Mmmm, on étire les bits.",
+      "Étirements de mascotte : un, deux...",
+      "Je m'étire, je suis tout raide."
+    ],
+    "mirar": [
+      "Il y a quelqu'un ? Allô ?",
+      "Je regarde partout... pas un seul commit.",
+      "Tout le monde est parti déjeuner ?"
+    ],
+    "vuelta": [
+      "Roulade ! Dix points.",
+      "Une pirouette pour me réveiller. Hop !",
+      "Regarde ce salto, plus propre qu'un refactor."
+    ]
+  },
+  "quejas": {
+    "hambre": [
+      "Dis, j'ai faim. Un petit biscuit ?",
+      "Mon ventre gargouille en hexadécimal.",
+      "Je suis sur la réserve, passe-moi un biscuit."
+    ],
+    "sucio": [
+      "Je suis plein de miettes, tu me nettoies ?",
+      "J'ai plus de miettes qu'un clavier de bureau.",
+      "Passe-moi un chiffon, j'ai honte."
+    ],
+    "sueno": [
+      "Je suis crevé, laisse-moi dormir un peu.",
+      "Mes yeux se ferment...",
+      "J'ai besoin d'une sieste, vite."
+    ],
+    "triste": [
+      "Personne ne fait attention à moi...",
+      "J'ai le moral à zéro. On joue un peu ?",
+      "Snif... un câlin ne serait pas de refus."
+    ]
   }
 }

@@ -4,6 +4,13 @@ All notable changes to Tokengotchi are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project follows [Semantic Versioning](https://semver.org/).
 
+## [0.9.0]
+
+### Added
+- Looks: choose between the classic sun and CCito (a teal square with a light-up helmet, based on a collaborator's desktop pet) from the ☰ menu or the `tokengotchi.dibujo` setting. Minis follow the chosen look.
+- Optional voice (`tokengotchi.voz`, off by default): reads out everything, or only what matters (a long task finished, tiredness, limits, growing up), with the system voice. Volume in `tokengotchi.vozVolumen`.
+- Idle life (`tokengotchi.ocio`, on by default): after 3 minutes with nothing going on it yawns, plays with a ball, whistles, stretches, looks around or does a somersault; it complains (at most every 8 minutes per stat) when fullness, cleanliness, energy or happiness drop to 25 or below.
+
 ## [0.8.2]
 
 ### Changed

@@ -29,8 +29,11 @@ Dale galletas, jugá con ella, mandala a dormir y sacale las migas. Crece a medi
 - 🔔 **Avisos** cuando tiene hambre, sueño o migas, y al llegar al 80 % de un límite.
 - 💾 **Premio al guardar**: guardar archivos lo pone contento (como mucho una vez cada 5 minutos).
 - 📊 **Ítem en la barra de estado** con nombre, cara y % de la sesión de 5 h; gira mientras Claude trabaja.
+- 🎨 **Dos dibujos** para elegir: el sol naranja de siempre o CCito, un cuadradito verde agua con casco de luces.
+- 🔊 **Voz opcional** (apagada de entrada): lee en voz alta lo que dice, o solo lo importante, con la voz del sistema.
+- 🥱 **Vida propia**: si pasa un rato sin nada que hacer, bosteza, juega con la pelota, silba o se estira; y se queja cuando algo le falta.
 - 🌐 **6 idiomas**, incluidos los comandos y ajustes de VS Code.
-- ☰ **Menú** en el panel para idioma, modo, límites, ajustes y empezar de cero.
+- ☰ **Menú** en el panel para idioma, modo, dibujo, voz, límites, ajustes y empezar de cero.
 
 ## Cómo funciona
 
@@ -138,6 +141,10 @@ Todos están en la paleta de comandos, bajo **Tokengotchi**.
 | `tokengotchi.carpetaClaude` | `""` | Carpeta de datos de Claude Code. Vacío = `CLAUDE_CONFIG_DIR` o `~/.claude`. |
 | `tokengotchi.avisos` | `true` | Notificaciones cuando tiene hambre, sueño o migas. |
 | `tokengotchi.premiarAlGuardar` | `true` | Guardar archivos lo pone contento (como mucho una vez cada 5 minutos). |
+| `tokengotchi.dibujo` | `sol` | Cómo se ve: `sol` (el sol naranja) o `ccito` (cuadradito verde agua con casco de luces). |
+| `tokengotchi.voz` | `no` | Leer en voz alta lo que dice: `no`, `avisos` (solo cuando Claude termina una tarea larga, se cansa o se acercan los límites) o `todo`. |
+| `tokengotchi.vozVolumen` | `70` | Volumen de la voz, de 0 a 100. |
+| `tokengotchi.ocio` | `true` | Animaciones cuando está sin nada que hacer (bostezo, pelota, silbido...) y quejas cuando algo le falta. |
 
 ## Idiomas
 
@@ -178,6 +185,7 @@ La línea se ve así: `🍪 Claude 😄 · 5h 42% (renueva 18:30) · semana 18% 
 - El panel de Claude Code dentro de VS Code no parece ejecutar la statusLine; solo se actualiza cuando usás Claude Code desde una terminal. `/usage` y la copia de `~/.claude.json` funcionan igual.
 - La salida de `/usage` se lee de su texto en inglés. Si Claude Code lo cambia, la consulta puede dejar de andar.
 - Un turno interrumpido no tiene evento de fin: la mascota deja de "trabajar" después de 90 segundos sin actividad.
+- La voz usa las voces instaladas en tu sistema y solo habla con el panel de la mascota abierto. Si no hay una voz en tu idioma, puede usar otra o quedarse callada.
 
 ## Contribuir traducciones
 
