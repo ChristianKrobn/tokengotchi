@@ -257,6 +257,31 @@ await foto(chrome, escena({
   menu: true,
 }), path.join(salida, 'menu.png'), 320);
 
+// 4) Etapas de los dos dibujos: sol arriba, CCito abajo (pantalla y nombre de cada una).
+//    La última, OmegaTokenmon, es secreta: se muestra en negro con un signo de pregunta.
+{
+  const CW = 230, CH = 262;
+  let celdas = '';
+  for (const dibujo of ['sol', 'ccito']) {
+    ajustes.dibujo = dibujo;
+    for (const galletas of [0, 10, 40, 100, 500]) {
+      const secreta = galletas === 500;
+      const misterio = secreta ? `#bicho{filter:brightness(0)}#aura,#escala ~ g:not(#estrellas){display:none}
+.pantalla::before{content:'?';position:absolute;inset:0;display:grid;place-items:center;z-index:5;
+font:800 92px var(--vscode-font-family);color:#fff;text-shadow:0 0 12px rgb(0 0 0 / .6)}` : '';
+      const html = escena({ idioma: 'en', estado: { galletas, diasCuidado: secreta ? 30 : 0, saciedad: 85, felicidad: 90, energia: 85, limpieza: 95, nacimiento: ahora - 3600e3 } })
+        .replace('</head>', `<style>body{padding:6px 8px}${misterio}</style></head>`);
+      const f = path.join(tmp, `etapa-${dibujo}-${galletas}.html`);
+      fs.writeFileSync(f, html);
+      celdas += `<iframe src="${pathToFileURL(f).href}" scrolling="no"></iframe>`;
+    }
+  }
+  ajustes.dibujo = 'sol';
+  await foto(chrome, `<!doctype html><html><head><style>html,body{margin:0;background:#181818}
+.g{display:grid;grid-template-columns:repeat(5,${CW}px);gap:6px;padding:6px}iframe{width:${CW}px;height:${CH}px;border:0}</style></head>
+<body><div class="g">${celdas}</div></body></html>`, path.join(salida, 'etapas.png'), 6 + 5 * (CW + 6), { alto: 6 + 2 * (CH + 6) });
+}
+
 // Ícono del Marketplace (128×128): la mascota sola, sobre fondo transparente.
 const rayos = Array.from({ length: 10 }, (_, i) => {
   const largo = i % 2 ? 20 : 28;

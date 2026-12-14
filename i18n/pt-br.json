@@ -7,7 +7,8 @@
     "bebe": "Bitmon",
     "novato": "Tokenmon",
     "campeon": "Promptmon",
-    "mega": "MegaTokenmon"
+    "mega": "MegaTokenmon",
+    "leyenda": "OmegaTokenmon"
   },
   "animo": {
     "durmiendo": "Dormindo",
@@ -19,7 +20,8 @@
     "migas": "Cheio de migalhas",
     "triste": "Triste",
     "feliz": "Feliz da vida",
-    "tranqui": "Tranquilo"
+    "tranqui": "Tranquilo",
+    "malhumor": "Mal-humorado"
   },
   "frases": {
     "galleta": [
@@ -91,7 +93,9 @@
       "Preciso de um biscoito urgente"
     ],
     "despertado": [
-      "Você me acordou pra trabalhar! 😫"
+      "Você me acordou pra trabalhar! 😫",
+      "Cortaram minha soneca pra trabalhar! 😠",
+      "Grrr, não me deixam dormir. Um biscoitinho me animaria."
     ],
     "renovado": [
       "A sessão renovou! Bateria nova ⚡",
@@ -111,7 +115,9 @@
       "Recebido, começando"
     ],
     "llamado": [
-      "Opa, você me chamou! ☀️ Já levanto"
+      "Cortaram minha soneca! 😠 Tá bom, já vou...",
+      "Grrr... eu tava sonhando com biscoitos. O que foi?",
+      "Nem dormir em paz dá. 😤 Bora trabalhar, então."
     ],
     "agenteSale": [
       "Mandei um mini {tipo} investigar! 🏃",
@@ -153,6 +159,14 @@
     "voz": [
       "Pronto, agora eu falo!",
       "Oi! Agora você me escuta."
+    ],
+    "ocupado": [
+      "Agora não, estou trabalhando com o Claude. Um biscoitinho eu aceito, hein.",
+      "Calma, estou no meio de uma tarefa. Quando terminar, a gente faz."
+    ],
+    "pistaMimo": [
+      "Psiu: se clicar em mim, você me faz um carinho. 💛",
+      "Dica: um clique em mim é um carinho. Eu adoro! 💛"
     ]
   },
   "resumen": {
@@ -179,7 +193,8 @@
       "limpiar": "🧽 Limpar",
       "usage": "🔄 Consultar /usage",
       "usageTitulo": "Executa claude -p /usage (não gasta tokens)",
-      "consultando": "⏳ Consultando..."
+      "consultando": "⏳ Consultando...",
+      "ocupadoTitulo": "Agora não: está trabalhando com o Claude. Só aceita biscoitos."
     },
     "limites": {
       "titulo": "Limites do Claude",
@@ -199,7 +214,8 @@
       "yaGrande": "Já é grande",
       "tokensHoy": "Tokens hoje",
       "tokensAyudaTokens": "Tokens que o Claude Code usou hoje. Quanto mais usa, mais ele cansa.",
-      "tokensAyudaTiempo": "Modo tempo: os tokens aparecem mas não o cansam."
+      "tokensAyudaTiempo": "Modo tempo: os tokens aparecem mas não o cansam.",
+      "proximaLeyenda": "{etapa}: {n} 🍪 e mais {d} dias"
     },
     "edad": {
       "minutos": "{m} min",
@@ -235,7 +251,8 @@
       "vozNo": "Sem voz",
       "vozAvisos": "Só o importante",
       "vozTodo": "Tudo o que ele diz"
-    }
+    },
+    "mimoAyuda": "Clique para fazer carinho 💛"
   },
   "herramientas": {
     "Bash": "Executando um comando",

@@ -7,7 +7,8 @@
     "bebe": "比特兽",
     "novato": "令牌兽",
     "campeon": "提示兽",
-    "mega": "超级令牌兽"
+    "mega": "超级令牌兽",
+    "leyenda": "究极令牌兽"
   },
   "animo": {
     "durmiendo": "睡觉中",
@@ -19,7 +20,8 @@
     "migas": "满身饼干屑",
     "triste": "难过",
     "feliz": "超开心",
-    "tranqui": "淡定"
+    "tranqui": "淡定",
+    "malhumor": "闹脾气"
   },
   "frases": {
     "galleta": [
@@ -91,7 +93,9 @@
       "急需一块饼干"
     ],
     "despertado": [
-      "把我叫醒干活！😫"
+      "把我叫醒干活！😫",
+      "为了干活打断我的午睡！😠",
+      "哼，都不让我睡。来块饼干我就开心了。"
     ],
     "renovado": [
       "会话刷新啦！电量满满 ⚡",
@@ -111,7 +115,9 @@
       "收到，开始干活"
     ],
     "llamado": [
-      "哇，你叫我了！☀️ 这就起床"
+      "午睡被打断了！😠 好吧，来了…",
+      "哼…我正梦到饼干呢。干嘛？",
+      "连觉都睡不安稳。😤 那就干活吧。"
     ],
     "agenteSale": [
       "派了个小{tipo}去调查！🏃",
@@ -153,6 +159,14 @@
     "voz": [
       "好了，现在我会说话了！",
       "嗨！现在你能听到我了。"
+    ],
+    "ocupado": [
+      "现在不行，我在和 Claude 一起工作。不过饼干我还是要的。",
+      "等一下，我正忙着做任务。做完再说。"
+    ],
+    "pistaMimo": [
+      "嘘：点我一下就是摸摸头哦。💛",
+      "小提示：点我就是摸摸头。我最喜欢了！💛"
     ]
   },
   "resumen": {
@@ -179,7 +193,8 @@
       "limpiar": "🧽 清洁",
       "usage": "🔄 查询 /usage",
       "usageTitulo": "运行 claude -p /usage（不消耗 tokens）",
-      "consultando": "⏳ 查询中……"
+      "consultando": "⏳ 查询中……",
+      "ocupadoTitulo": "现在不行：正在和 Claude 一起工作。只接受饼干。"
     },
     "limites": {
       "titulo": "Claude 限额",
@@ -199,7 +214,8 @@
       "yaGrande": "已经长大啦",
       "tokensHoy": "今日 tokens",
       "tokensAyudaTokens": "Claude Code 今天用掉的 tokens。用得越多，它越累。",
-      "tokensAyudaTiempo": "时间模式：显示 tokens，但不会让它变累。"
+      "tokensAyudaTiempo": "时间模式：显示 tokens，但不会让它变累。",
+      "proximaLeyenda": "{etapa}：还差 {n} 🍪 和 {d} 天"
     },
     "edad": {
       "minutos": "{m} 分钟",
@@ -235,7 +251,8 @@
       "vozNo": "不发声",
       "vozAvisos": "只说重要的",
       "vozTodo": "说的每句话"
-    }
+    },
+    "mimoAyuda": "点击摸摸头 💛"
   },
   "herramientas": {
     "Bash": "正在运行命令",

@@ -21,7 +21,7 @@ Feed it cookies, play with it, put it to bed and brush off the crumbs. It grows 
 ## Features
 
 - 🍪 **Classic pet care**: cookies, play, sleep and cleaning, with four stats and a mood.
-- 🌱 **Four growth stages** unlocked by cookies eaten, Digimon-style: Bitmon → Tokenmon → Promptmon → a crowned MegaTokenmon.
+- 🌱 **Four growth stages** unlocked by cookies eaten, Digimon-style: Bitmon → Tokenmon → Promptmon → a crowned MegaTokenmon. Each stage changes the drawing, not just the size, with a flash when it evolves. And there is a fifth, secret stage for those who really take care of it.
 - 😮‍💨 **Token fatigue**: Claude Code token usage (read from local transcripts) drains its energy.
 - 😱 **Limit stress**: the 5-hour session and weekly limits make it stressed, then panicked.
 - 💻 **Live Claude Code activity**: a laptop, a tool chip and code sparks while Claude works.
@@ -31,6 +31,7 @@ Feed it cookies, play with it, put it to bed and brush off the crumbs. It grows 
 - 📊 **Status bar item** with name, face and 5 h usage; it spins while Claude is working.
 - 🎨 **Two looks** to choose from: the classic orange sun or CCito, a teal square with a light-up helmet.
 - 🔊 **Optional voice** (off by default): it reads out what it says, or only what matters, with the system voice.
+- 😠 **Moods with reasons**: wake it up with a Claude task instead of the button and it stays grumpy for a while (a cookie fixes it). While Claude works it only accepts cookies, and the other buttons dim to show why.
 - 🥱 **Idle life**: after a while with nothing going on it yawns, plays with a ball, whistles or stretches, and complains when it needs something.
 - 🌐 **6 languages**, including the VS Code commands and settings.
 - ☰ **Menu** in the panel for language, mode, look, voice, limits, settings and starting over.
@@ -52,6 +53,9 @@ All stats go from 0 to 100.
 
 - When it is full (fullness ≥ 95) it refuses cookies and gets a little grumpy.
 - Below 15 energy it does not want to play.
+- While Claude is working it only accepts cookies: playing, sleeping, cleaning and petting wait until the task is done. Those buttons dim while it works.
+- To pet it, click on it (hovering over it shows a hint).
+- If a Claude task wakes it up (instead of the Wake up button), it gets grumpy for 15 minutes and loses a little happiness. A cookie cheers it up.
 - In `tokens` mode, time drains fullness, happiness and cleanliness at a quarter of the speed, and playing costs only 3 fullness.
 - While sleeping it does not eat or play, but you can still clean it.
 
@@ -63,6 +67,23 @@ All stats go from 0 to 100.
 | 🔹 Tokenmon | 10 |
 | 💬 Promptmon | 40 |
 | 👑 MegaTokenmon (with a crown) | 100 |
+| ❓ OmegaTokenmon | ??? |
+
+Each stage has its own look, in both drawings:
+
+| Stage | Sun | CCito |
+|---|---|---|
+| Bitmon | Round, with little stubs and big eyes | No helmet, a small light-up antenna |
+| Tokenmon | Short rays | Plain helmet |
+| Promptmon | Longer, glowing rays | Helmet with colored lights |
+| MegaTokenmon | Crown and a pulsing golden aura | Crest of light, crown and aura |
+| OmegaTokenmon | ??? | ??? |
+
+OmegaTokenmon is a secret. Cookies alone are not enough: it takes real dedication, day after day. Once your pet is a MegaTokenmon, the panel tells you what is missing.
+
+<p align="center">
+  <img src="images/etapas.png" width="640" alt="The stages of both drawings, the sun on top and CCito below, from Bitmon to MegaTokenmon, plus the secret OmegaTokenmon as a black silhouette with a question mark">
+</p>
 
 Stage names are localized (for example トークンモン in Japanese, 令牌兽 in Chinese).
 

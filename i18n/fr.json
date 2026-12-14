@@ -7,7 +7,8 @@
     "bebe": "Bitmon",
     "novato": "Tokenmon",
     "campeon": "Promptmon",
-    "mega": "MégaTokenmon"
+    "mega": "MégaTokenmon",
+    "leyenda": "OmégaTokenmon"
   },
   "animo": {
     "durmiendo": "Endormi",
@@ -19,7 +20,8 @@
     "migas": "Plein de miettes",
     "triste": "Triste",
     "feliz": "Aux anges",
-    "tranqui": "Tranquille"
+    "tranqui": "Tranquille",
+    "malhumor": "Grognon"
   },
   "frases": {
     "galleta": [
@@ -91,7 +93,9 @@
       "Il me faut un cookie, vite"
     ],
     "despertado": [
-      "Tu m'as réveillé pour bosser ! 😫"
+      "Tu m'as réveillé pour bosser ! 😫",
+      "On a coupé ma sieste pour travailler ! 😠",
+      "Grrr, on ne me laisse pas dormir. Un biscuit me remonterait le moral."
     ],
     "renovado": [
       "Session renouvelée ! Batteries neuves ⚡",
@@ -111,7 +115,9 @@
       "Reçu, je m'y mets"
     ],
     "llamado": [
-      "Oh, tu m'appelles ! ☀️ Je me lève"
+      "On a coupé ma sieste ! 😠 Bon, j'arrive...",
+      "Grrr... je rêvais de biscuits. Qu'est-ce que tu veux ?",
+      "Même pas moyen de dormir tranquille. 😤 Au boulot, alors."
     ],
     "agenteSale": [
       "J'envoie un mini {tipo} enquêter ! 🏃",
@@ -153,6 +159,14 @@
     "voz": [
       "Voilà, maintenant je parle !",
       "Salut ! Maintenant tu m'entends."
+    ],
+    "ocupado": [
+      "Pas maintenant, je travaille avec Claude. Un biscuit, par contre, je veux bien.",
+      "Attends, je suis en pleine tâche. On le fera quand j'aurai fini."
+    ],
+    "pistaMimo": [
+      "Psst : clique sur moi pour me faire un câlin. 💛",
+      "Astuce : un clic sur moi, c'est un câlin. J'adore ! 💛"
     ]
   },
   "resumen": {
@@ -179,7 +193,8 @@
       "limpiar": "🧽 Nettoyer",
       "usage": "🔄 Vérifier /usage",
       "usageTitulo": "Lance claude -p /usage (ne consomme pas de tokens)",
-      "consultando": "⏳ Vérification..."
+      "consultando": "⏳ Vérification...",
+      "ocupadoTitulo": "Pas maintenant : il travaille avec Claude. Il n'accepte que les biscuits."
     },
     "limites": {
       "titulo": "Limites de Claude",
@@ -199,7 +214,8 @@
       "yaGrande": "Déjà grand",
       "tokensHoy": "Tokens aujourd'hui",
       "tokensAyudaTokens": "Tokens utilisés par Claude Code aujourd'hui. Plus il en utilise, plus il se fatigue.",
-      "tokensAyudaTiempo": "Mode temps : les tokens sont affichés mais ne le fatiguent pas."
+      "tokensAyudaTiempo": "Mode temps : les tokens sont affichés mais ne le fatiguent pas.",
+      "proximaLeyenda": "{etapa} : {n} 🍪 et {d} jours de plus"
     },
     "edad": {
       "minutos": "{m} min",
@@ -235,7 +251,8 @@
       "vozNo": "Sans voix",
       "vozAvisos": "Seulement l'important",
       "vozTodo": "Tout ce qu'il dit"
-    }
+    },
+    "mimoAyuda": "Clique pour lui faire un câlin 💛"
   },
   "herramientas": {
     "Bash": "Lance une commande",

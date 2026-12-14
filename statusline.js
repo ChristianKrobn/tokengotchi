@@ -15,6 +15,9 @@ const base = process.env.CLAUDE_CONFIG_DIR || path.join(os.homedir(), '.claude')
 const dir = path.join(base, 'tokengotchi');
 const ARCHIVO_LIMITES = path.join(dir, 'limites.json');
 const ARCHIVO_MASCOTA = path.join(dir, 'mascota.json');
+// Lo último que mandó cada sesión, para saber si su dato de cuota es nuevo.
+const ARCHIVO_SESIONES = path.join(dir, 'barra-sesiones.json');
+const MAX_SESIONES = 20;
 
 function leerJson(archivo) {
   try { return JSON.parse(fs.readFileSync(archivo, 'utf8')); } catch { return null; }
@@ -24,7 +27,7 @@ function escribirJson(archivo, datos) {
   fs.mkdirSync(path.dirname(archivo), { recursive: true });
   const tmp = archivo + '.' + process.pid + '.tmp';
   fs.writeFileSync(tmp, JSON.stringify(datos));
-  fs.renameSync(tmp, archivo);
+  try { fs.renameSync(tmp, archivo); } catch (err) { try { fs.unlinkSync(tmp); } catch { /* ya no está */ } throw err; }
 }
 
 function vigente(ventana, ahoraSeg) {
@@ -78,9 +81,23 @@ function procesar(texto, ahoraSeg = Math.floor(Date.now() / 1000)) {
   const limpio = String(texto || '').replace(/^﻿/, '').trim();
   try { datos = JSON.parse(limpio || '{}'); } catch { /* entrada vacía o rota */ }
   const previos = leerJson(ARCHIVO_LIMITES);
-  const limites = combinar(datos.rate_limits, previos, ahoraSeg);
-  if (datos.rate_limits) {
-    try { escribirJson(ARCHIVO_LIMITES, { ...limites, actualizado: Date.now() }); } catch { /* sin permiso: solo mostrar */ }
+  // Cada sesión repite el último % que vio aunque esté quieta. Si no cambió desde su llamado
+  // anterior, manda lo guardado, que puede ser más nuevo (lo trajo otra sesión).
+  // Idea y arreglo de un colaborador (parche CCito).
+  const sesiones = leerJson(ARCHIVO_SESIONES) || {};
+  const sid = String(datos.session_id || '');
+  const firma = datos.rate_limits ? JSON.stringify(datos.rate_limits) : '';
+  const nuevo = !!firma && sesiones[sid] !== firma;
+  const limites = nuevo ? combinar(datos.rate_limits, previos, ahoraSeg) : combinar(previos, datos.rate_limits, ahoraSeg);
+  if (nuevo) {
+    try {
+      escribirJson(ARCHIVO_LIMITES, { ...limites, actualizado: Date.now() });
+      delete sesiones[sid];
+      sesiones[sid] = firma; // queda al final: las más viejas se borran primero
+      const claves = Object.keys(sesiones);
+      for (const k of claves.slice(0, Math.max(0, claves.length - MAX_SESIONES))) delete sesiones[k];
+      escribirJson(ARCHIVO_SESIONES, sesiones);
+    } catch { /* sin permiso: solo mostrar */ }
   }
   return linea(limites, leerJson(ARCHIVO_MASCOTA), ahoraSeg);
 }

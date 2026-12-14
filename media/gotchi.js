@@ -20,6 +20,7 @@
     abierta: 'M86 126 q14 26 28 0 z',
     triste: 'M88 138 q12 -10 24 0',
     dormida: 'M95 134 q5 3 10 0',
+    enojada: 'M90 135 q10 -7 20 0',
     bostezo: 'M87 122 q13 36 26 0 z',
     silbo: 'M96 130 q4 7 8 0 z',
   };
@@ -28,7 +29,7 @@
   const cresta = $('ccCresta');
   for (let ang = -64; ang <= 64; ang += 16) {
     const p = document.createElementNS(NS, 'path');
-    p.setAttribute('d', 'M91 66 C93 34 97 14 100 4 C103 14 107 34 109 66 Z');
+    p.setAttribute('d', 'M91 66 C93 40 97 24 100 14 C103 24 107 40 109 66 Z');
     p.setAttribute('transform', `rotate(${ang} 100 88)`);
     cresta.appendChild(p);
   }
@@ -77,8 +78,12 @@
     }
     $('galletas').textContent = e.galletas;
     $('edad').textContent = edad(Date.now() - e.nacimiento);
-    const prox = m.etapas.find((et) => et.desde > e.galletas);
-    $('proxima').textContent = prox ? t('ui.datos.proximaEn', { etapa: prox.nombre, n: prox.desde - e.galletas }) : t('ui.datos.yaGrande');
+    const alcanzada = (et) => e.galletas >= et.desde && (e.diasCuidado || 0) >= (et.dias || 0);
+    const prox = m.etapas.find((et) => !alcanzada(et));
+    const faltan = prox ? Math.max(0, prox.desde - e.galletas) : 0;
+    $('proxima').textContent = !prox ? t('ui.datos.yaGrande')
+      : prox.dias ? t('ui.datos.proximaLeyenda', { etapa: prox.nombre, n: faltan, d: Math.max(0, prox.dias - (e.diasCuidado || 0)) })
+      : t('ui.datos.proximaEn', { etapa: prox.nombre, n: faltan });
     $('tokens').textContent = m.tokensHoy;
     $('tokensRotulo').title = m.modo === 'tokens' ? t('ui.datos.tokensAyudaTokens') : t('ui.datos.tokensAyudaTiempo');
 
@@ -96,6 +101,7 @@
     document.body.classList.toggle('panico', (m.animo === 'panico' || m.animo === 'sinPilas') && !e.durmiendo);
 
     $('escala').setAttribute('transform', `translate(100 112) scale(${m.etapa.escala}) translate(-100 -112)`);
+    for (const et of m.etapas) document.body.classList.toggle('etapa-' + et.id, et.id === m.etapa.id);
     $('corona').classList.toggle('oculto', !m.etapa.corona);
 
     $('btn-dormir').textContent = e.durmiendo ? t('ui.botones.despertar') : t('ui.botones.dormir');
@@ -132,12 +138,28 @@
     }
 
     if (!animando) cara(e);
+    pintarBotones();
+  }
+
+  // Mientras Claude trabaja solo acepta galletas: el resto se ve apagado y explica por qué.
+  // (Siguen andando al clic: la extensión contesta "ahora no".)
+  function pintarBotones() {
+    const dormido = !!(ultimo && ultimo.estado.durmiendo);
+    for (const id of ['btn-jugar', 'btn-dormir', 'btn-limpiar']) {
+      const ocupado = trabajando && !(id === 'btn-dormir' && dormido);
+      const b = $(id);
+      b.classList.toggle('ocupado', ocupado);
+      b.setAttribute('aria-disabled', String(ocupado));
+      if (ocupado) b.title = t('ui.botones.ocupadoTitulo'); else b.removeAttribute('title');
+    }
   }
 
   function cara(e, forzada) {
     const estres = !!(ultimo && ultimo.estres);
     const triste = e.felicidad < 30 || e.saciedad < 25 || estres;
-    const modo = forzada || (e.durmiendo ? 'dormida' : triste ? 'triste' : 'feliz');
+    const enojado = !!(ultimo && ultimo.animo === 'malhumor') && !e.durmiendo;
+    const modo = forzada || (e.durmiendo ? 'dormida' : enojado ? 'enojada' : triste ? 'triste' : 'feliz');
+    $('cejas').classList.toggle('oculto', modo !== 'enojada');
     $('ojos').classList.toggle('oculto', modo === 'dormida' || modo === 'contenta');
     $('ojosDormidos').classList.toggle('oculto', modo !== 'dormida');
     $('ojosFelices').classList.toggle('oculto', modo !== 'contenta');
@@ -215,8 +237,12 @@
         cara(ultimo.estado, 'contenta'); animar('mimo', 600); efecto(['❤️'], 1); break;
       case 'limpiar':
         efecto(['✨', '🫧'], 5); animar('mimo', 600); break;
-      case 'crecer':
+      case 'crecer': {
+        const p = $('pantalla');
+        p.classList.remove('destello'); void p.offsetWidth; p.classList.add('destello');
+        setTimeout(() => p.classList.remove('destello'), 1300);
         cara(ultimo.estado, 'contenta'); animar('crecer', 1200); efecto(['🎉', '✨', '⭐'], 7); break;
+      }
       case 'absorber':
         cara(ultimo.estado, 'contenta'); animar('comer', 500); efecto(['✨', '📦'], 4); break;
       case 'agotado':
@@ -425,6 +451,7 @@
     trabajando = !!a.trabajando;
     if (trabajando) { ultimaAccion = Date.now(); if (ocio) terminarOcio(); }
     document.body.classList.toggle('trabajando', trabajando);
+    pintarBotones();
     $('laptop').classList.toggle('oculto', !trabajando);
 
     const tarea = $('tarea');

@@ -1,14 +1,15 @@
 # Próximos pasos
 
-Estado al 09/12/2026: **Tokengotchi 0.9.0 publicado y aprobado** en el [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=krobn.tokengotchi). Incluye lo de la 0.8.2, que nunca salió sola al Marketplace.
+Estado al 14/12/2026: **Tokengotchi 0.10.0 lista para subir** (la 0.9.0 está publicada y aprobada) en el [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=krobn.tokengotchi). Incluye lo de la 0.8.2, que nunca salió sola al Marketplace.
 
 ## Inmediato
 
 - [x] La 0.8.1 pasó la verificación y el GIF se ve arriba de la página del Marketplace.
 - [x] 0.8.2: nuevo balance del modo `tokens` (energía −0,5, saciedad −1,5, felicidad −0,4 por punto; dormir +40/h; descanso +10/h con Claude sin trabajar; sesión renovada +40) y lectura de `/usage` más tolerante.
 - [x] 0.9.0: dibujos (sol o CCito), voz opcional y vida propia (ocio y quejas). La voz se probó en VS Code con Windows.
+- [ ] 0.10.0: etapas que cambian el dibujo, OmegaTokenmon secreta (500 galletas + 30 días de cuidado), mal humor, botones grises mientras trabaja, pista de mimos y arreglo de cuotas de la barra. Falta subir el .vsix al Marketplace.
 - [ ] **Crédito de CCito**: hoy dice "un colaborador", sin nombre, porque todavía no dio su OK. Si lo da, poner el nombre en el `CHANGELOG` (y donde corresponda) en la próxima versión.
-- [ ] **Resto del parche CCito** (`Downloads\CCito.patch`), sin decidir: el refactor de las reglas a `reglas.js`/`reglas.json` y el arreglo de `statusline.js` para que una sesión quieta no pise el % de cuota más nuevo de otra. La mascota de escritorio y el chat con `claude -p` quedan afuera.
+- [ ] **Resto del parche CCito** (`Downloads\CCito.patch`): el arreglo de `statusline.js` entró en la 0.10.0; falta decidir el refactor de las reglas a `reglas.js`/`reglas.json`. La mascota de escritorio y el chat con `claude -p` quedan afuera.
 - [ ] Probar la voz en Mac y Linux (usa `speechSynthesis` de la vista; si no anda, plan B: voz del sistema desde la extensión).
 - [ ] Probar el balance nuevo un par de días y ajustar si hace falta (`DESGASTE_TOKENS` y `RITMO` en `extension.js`, o el ajuste `tokengotchi.tokensPorPunto`).
 - [ ] **Cuenta del trabajo: `/usage` no anda bien.** Falta ver qué devuelve ahí:
@@ -30,6 +31,8 @@ Estado al 09/12/2026: **Tokengotchi 0.9.0 publicado y aprobado** en el [VS Code 
   - un lector de su historial local (equivalente a `tokens.js`), que genere los mismos eventos (`prompt`, `herramienta`, `agenteNuevo`, `resultado`, `finTurno`, `tokens`);
   - si tiene límites de uso, un lector de esos límites (equivalente a `usage.js` / `limites.js`);
   - un ajuste para elegir qué herramientas seguir.
+- [x] **Mientras trabaja solo come**: con Claude trabajando, jugar, dormir, limpiar y mimar responden "ahora no, estoy laburando"; las galletas sí.
+- [x] **Mal humor si lo despiertan por una tarea**: si está durmiendo y lo despierta una tarea de Claude (no el botón Despertar), que se ponga de mal humor un rato (ánimo propio, frase y cara de enojado; quizás baja un poco la felicidad).
 - [ ] Ideas sueltas: evoluciones alternativas según cómo se use (más agentes, más tokens, más galletas), logros, resumen semanal de tokens, sonidos opcionales (además de la voz), más dibujos de fábrica.
 
 ## Robustez (puntos frágiles conocidos)

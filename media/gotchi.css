@@ -170,6 +170,7 @@ body.panico .flotar { animation: temblar .25s linear infinite; }
 .botones button:hover { background: var(--vscode-button-secondaryHoverBackground); }
 #btn-galleta { background: var(--naranja); color: #fff; }
 #btn-galleta:hover { background: var(--naranja-osc); }
+.botones button.ocupado { opacity: .45; cursor: not-allowed; }
 .botones button:focus-visible { outline: 2px solid var(--vscode-focusBorder); outline-offset: 2px; }
 
 .datos { margin: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; text-align: center; }
@@ -201,8 +202,9 @@ body.trabajando #ojos { transform: translateY(4px); }
 .codigo {
   position: absolute; top: 70%; font: 700 11px var(--vscode-editor-font-family, monospace);
   color: var(--naranja-osc); pointer-events: none; opacity: 0;
-  animation: sube 1.3s ease-out forwards;
+  animation: sube-codigo 1.3s ease-out forwards;
 }
+@keyframes sube-codigo { 0% { opacity: 1; } 100% { transform: translate(var(--dx), var(--alto, -80px)) scale(1.3); opacity: 0; } }
 body.noche .codigo { color: #c9c2ff; }
 
 /* ---- Minis: un mini Tokengotchi por cada agente ---- */
@@ -233,7 +235,10 @@ body.dibujo-ccito .solo-ccito { display: inline; }
 body.dibujo-ccito .solo-sol { display: none; }
 body.dibujo-ccito { --tinta: #12324a; }
 body.dibujo-ccito .pantalla { border-color: #2c9a7c; }
-body.dibujo-ccito #corona { transform: translateY(-34px); }
+body.dibujo-ccito #corona { transform: translateY(-14px); }
+body.dibujo-ccito .cachete { fill: #ff7a95; opacity: .75; }
+body.dibujo-ccito #gota { translate: 0 16px; }
+body.dibujo-ccito .codigo { --alto: -45px; }
 .cc-pata { fill: #2c9a7c; }
 .cc-cuerpo { fill: #5fd3b0; stroke: #2c9a7c; stroke-width: 3; }
 .mini .cc-cuerpo { stroke-width: 1.5; }
@@ -250,6 +255,45 @@ body.noche .cc-luz, body.noche #ccCresta path { animation: none; fill: #5b6380; 
   0%, 14% { fill: #fff; } 20%, 28% { fill: #a8e2ff; } 34%, 43% { fill: #b4f5c0; } 48%, 57% { fill: #ffb0b8; }
   62%, 71% { fill: #fff4a8; } 77%, 86% { fill: #ffd2a0; } 91%, 100% { fill: #dcc0ff; }
 }
+
+.cc-antena-palo { fill: none; stroke: #2c9a7c; stroke-width: 4; stroke-linecap: round; }
+#ccAntena .cc-luz { stroke: #2c9a7c; stroke-width: 2; }
+
+/* ---- Etapas: cada una cambia el dibujo, no solo el tamaño ----
+   Sol:   Bitmon muñones y ojos grandes · Tokenmon rayos cortos · Promptmon rayos largos que brillan · Mega corona y aura.
+   CCito: Bitmon antenita · Tokenmon casco liso · Promptmon casco con luces · Mega cresta de luz y corona. */
+#aura { display: none; }
+body.etapa-mega #aura, body.etapa-leyenda #aura { display: inline; animation: aura 3s ease-in-out infinite; transform-box: view-box; transform-origin: 100px 112px; }
+@keyframes aura { 50% { opacity: .55; transform: scale(1.06); } }
+#rayos { transform-box: view-box; transform-origin: 100px 112px; }
+body.etapa-bebe #rayos { scale: .87; }
+body.etapa-campeon #rayos, body.etapa-mega #rayos { scale: 1.12; filter: drop-shadow(0 0 3px #ffd27a); }
+body.etapa-leyenda #rayos { scale: 1.22; filter: drop-shadow(0 0 5px #fff3c4); }
+body.etapa-bebe #ojos, body.etapa-bebe #ojosFelices, body.etapa-bebe #ojosDormidos { scale: 1.2; transform-box: view-box; transform-origin: 100px 104px; }
+#ccAntena, #ccCresta, #ccLuces { display: none; }
+body.etapa-bebe #ccAntena { display: inline; }
+body.etapa-bebe #ccCasco { display: none; }
+body.etapa-campeon #ccLuces, body.etapa-mega #ccLuces, body.etapa-mega #ccCresta,
+body.etapa-leyenda #ccLuces, body.etapa-leyenda #ccCresta { display: inline; }
+
+/* OmegaTokenmon (secreta): dorado, rayos largos, corona con gema y tres estrellas que orbitan. */
+#estrellas, #gema { display: none; }
+body.etapa-leyenda #estrellas { display: inline; fill: #fff6c9; filter: drop-shadow(0 0 3px #f2c14e);
+  animation: orbita 9s linear infinite; transform-box: view-box; transform-origin: 100px 112px; }
+@keyframes orbita { to { transform: rotate(360deg); } }
+body.etapa-leyenda #gema { display: inline; }
+.gema { fill: #7fd3ff; stroke: #2f7fb5; stroke-width: 1.2; }
+body.etapa-leyenda .solo-sol .piel { fill: #f2b441; }
+body.etapa-leyenda .cc-casco { fill: #d9a032; stroke: #a8761c; }
+body.etapa-leyenda .cc-visera { fill: #a8761c; }
+body.etapa-leyenda .cc-luz, body.etapa-leyenda #ccCresta path { animation-duration: 3.5s; }
+body.etapa-leyenda #aura { animation-duration: 2s; }
+body.dibujo-ccito #cejas { translate: 0 5px; }
+
+/* Destello al evolucionar. */
+.pantalla::after { content: ''; position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; z-index: 4; }
+.pantalla.destello::after { animation: destello 1.2s ease-out; }
+@keyframes destello { 15% { opacity: .85; } 100% { opacity: 0; } }
 
 /* ---- Ocio: cosas que hace solo cuando no pasa nada, y gestos de queja ---- */
 #cuerpo.bostezo { animation: bostezo 3.5s ease; }

@@ -7,7 +7,8 @@
     "bebe": "Bitmon",
     "novato": "Tokenmon",
     "campeon": "Promptmon",
-    "mega": "MegaTokenmon"
+    "mega": "MegaTokenmon",
+    "leyenda": "OmegaTokenmon"
   },
   "animo": {
     "durmiendo": "Sleeping",
@@ -19,7 +20,8 @@
     "migas": "Covered in crumbs",
     "triste": "Sad",
     "feliz": "Happy as can be",
-    "tranqui": "Chill"
+    "tranqui": "Chill",
+    "malhumor": "Grumpy"
   },
   "frases": {
     "galleta": [
@@ -91,7 +93,9 @@
       "I need a cookie, stat"
     ],
     "despertado": [
-      "You woke me up to work! 😫"
+      "You woke me up to work! 😫",
+      "My nap got cut short for work! 😠",
+      "Grrr, they won't let me sleep. A cookie would cheer me up."
     ],
     "renovado": [
       "Session reset! Fresh batteries ⚡",
@@ -111,7 +115,9 @@
       "Got it, starting"
     ],
     "llamado": [
-      "Oh, you called me! ☀️ Getting up"
+      "You cut my nap short! 😠 Fine, coming...",
+      "Grrr... I was dreaming about cookies. What do you want?",
+      "Can't even sleep in peace. 😤 Back to work, then."
     ],
     "agenteSale": [
       "Sent a mini {tipo} to investigate! 🏃",
@@ -153,6 +159,14 @@
     "voz": [
       "Done, now I can talk!",
       "Hi! Now you can hear me."
+    ],
+    "ocupado": [
+      "Not now, I'm working with Claude. A cookie, though, I'll take.",
+      "Hold on, I'm in the middle of a task. We'll do it when I'm done."
+    ],
+    "pistaMimo": [
+      "Psst: click me and you'll give me a pat. 💛",
+      "Tip: a click on me is a pat. I love those! 💛"
     ]
   },
   "resumen": {
@@ -179,7 +193,8 @@
       "limpiar": "🧽 Clean",
       "usage": "🔄 Check /usage",
       "usageTitulo": "Runs claude -p /usage (uses no tokens)",
-      "consultando": "⏳ Checking..."
+      "consultando": "⏳ Checking...",
+      "ocupadoTitulo": "Not now: it's working with Claude. It only takes cookies."
     },
     "limites": {
       "titulo": "Claude limits",
@@ -199,7 +214,8 @@
       "yaGrande": "All grown up",
       "tokensHoy": "Tokens today",
       "tokensAyudaTokens": "Tokens Claude Code used today. The more it uses, the more tired it gets.",
-      "tokensAyudaTiempo": "Time mode: tokens are shown but don't tire it out."
+      "tokensAyudaTiempo": "Time mode: tokens are shown but don't tire it out.",
+      "proximaLeyenda": "{etapa}: {n} 🍪 and {d} more days"
     },
     "edad": {
       "minutos": "{m} min",
@@ -235,7 +251,8 @@
       "vozNo": "No voice",
       "vozAvisos": "Only what matters",
       "vozTodo": "Everything it says"
-    }
+    },
+    "mimoAyuda": "Click to pet it 💛"
   },
   "herramientas": {
     "Bash": "Running a command",

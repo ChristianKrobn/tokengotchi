@@ -21,7 +21,7 @@ Dale galletas, jugá con ella, mandala a dormir y sacale las migas. Crece a medi
 ## Funciones
 
 - 🍪 **Cuidados clásicos**: galletas, jugar, dormir y limpiar, con cuatro indicadores y un ánimo.
-- 🌱 **Cuatro etapas** según las galletas que comió, al estilo Digimon: Bitmon → Tokenmon → Promptmon → MegaTokenmon con corona.
+- 🌱 **Cuatro etapas** según las galletas que comió, al estilo Digimon: Bitmon → Tokenmon → Promptmon → MegaTokenmon con corona. Cada etapa cambia el dibujo, no solo el tamaño, y al evolucionar hay un destello. Y hay una quinta etapa secreta para quien de verdad lo cuida.
 - 😮‍💨 **Cansancio por tokens**: el uso de tokens de Claude Code (leído de las transcripciones locales) le baja la energía.
 - 😱 **Estrés por límites**: la sesión de 5 horas y el límite semanal lo estresan y después lo ponen en pánico.
 - 💻 **Actividad de Claude Code en vivo**: laptop, cartel con la herramienta y chispas de código mientras Claude trabaja.
@@ -31,6 +31,7 @@ Dale galletas, jugá con ella, mandala a dormir y sacale las migas. Crece a medi
 - 📊 **Ítem en la barra de estado** con nombre, cara y % de la sesión de 5 h; gira mientras Claude trabaja.
 - 🎨 **Dos dibujos** para elegir: el sol naranja de siempre o CCito, un cuadradito verde agua con casco de luces.
 - 🔊 **Voz opcional** (apagada de entrada): lee en voz alta lo que dice, o solo lo importante, con la voz del sistema.
+- 😠 **Ánimos con motivo**: si lo despierta una tarea de Claude y no el botón, queda malhumorado un rato (una galleta se lo pasa). Mientras Claude trabaja solo acepta galletas, y el resto de los botones se apagan para que se entienda por qué.
 - 🥱 **Vida propia**: si pasa un rato sin nada que hacer, bosteza, juega con la pelota, silba o se estira; y se queja cuando algo le falta.
 - 🌐 **6 idiomas**, incluidos los comandos y ajustes de VS Code.
 - ☰ **Menú** en el panel para idioma, modo, dibujo, voz, límites, ajustes y empezar de cero.
@@ -47,11 +48,14 @@ Todos los indicadores van de 0 a 100.
 |---|---|---|
 | 🍪 Saciedad | 8 por hora | Galleta (+18) |
 | ❤️ Felicidad | 5 por hora; más rápido si tiene hambre o está sucio | Jugar (+15), galleta (+6), clic sobre la mascota (+2), guardar un archivo (+2), limpiar (+3) |
-| ⚡ Energía | Modo `tokens`: solo los tokens de Claude Code. Modo `tiempo`: 4 por hora despierto y 12 por jugar | Dormir (+40 por hora; se despierta solo al llenarse); descansar mientras Claude no trabaja (+10 por hora, modo `tokens`); renovación de la sesión de 5 h (+30) |
+| ⚡ Energía | Modo `tokens`: solo los tokens de Claude Code. Modo `tiempo`: 4 por hora despierto y 12 por jugar | Dormir (+40 por hora; se despierta solo al llenarse); descansar mientras Claude no trabaja (+10 por hora, modo `tokens`); renovación de la sesión de 5 h (+40) |
 | ✨ Limpieza | 3 por hora y 7 por galleta (migas) | Limpiar (vuelve a 100) |
 
 - Si está llena (saciedad ≥ 95), no quiere más galletas y se enoja un poco.
 - Con menos de 15 de energía no quiere jugar.
+- Mientras Claude trabaja solo acepta galletas: jugar, dormir, limpiar y los mimos esperan a que termine la tarea. Esos botones se ven apagados mientras trabaja.
+- Para mimarlo, hacé clic sobre él (al pasar el mouse aparece la pista).
+- Si lo despierta una tarea de Claude (y no el botón Despertar), queda malhumorado 15 minutos y pierde un poco de felicidad. Una galleta le pasa el enojo.
 - En modo `tokens`, el tiempo baja la saciedad, la felicidad y la limpieza a un cuarto de la velocidad, y jugar solo cuesta 3 de saciedad.
 - Mientras duerme no come ni juega, pero se lo puede limpiar.
 
@@ -63,6 +67,23 @@ Todos los indicadores van de 0 a 100.
 | 🔹 Tokenmon | 10 |
 | 💬 Promptmon | 40 |
 | 👑 MegaTokenmon (con corona) | 100 |
+| ❓ OmegaTokenmon | ??? |
+
+Cada etapa tiene su propio dibujo, en los dos:
+
+| Etapa | Sol | CCito |
+|---|---|---|
+| Bitmon | Redondito, con muñones y ojos grandes | Sin casco, con una antenita de luz |
+| Tokenmon | Rayos cortos | Casco liso |
+| Promptmon | Rayos más largos que brillan | Casco con luces de colores |
+| MegaTokenmon | Corona y aura dorada que late | Cresta de luz, corona y aura |
+| OmegaTokenmon | ??? | ??? |
+
+OmegaTokenmon es un secreto. No alcanza con galletas: hace falta dedicación de verdad, día tras día. Cuando tu mascota llega a MegaTokenmon, el panel te dice qué le falta.
+
+<p align="center">
+  <img src="images/etapas.png" width="640" alt="Las etapas de los dos dibujos, el sol arriba y CCito abajo, de Bitmon a MegaTokenmon, y la secreta OmegaTokenmon como silueta negra con un signo de pregunta">
+</p>
 
 Los nombres de las etapas están traducidos en cada idioma.
 

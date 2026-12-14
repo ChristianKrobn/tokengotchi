@@ -6,7 +6,7 @@ Module._load = function (pedido, ...resto) {
   return cargarOriginal.call(this, pedido, ...resto);
 };
 const assert = require('assert');
-const { estadoNuevo, avanzar, hacer, etapaDe, animoDe } = require('../extension.js')._interno;
+const { estadoNuevo, avanzar, hacer, etapaDe, animoDe, despertarPorTarea, MALHUMOR_MS, aplicarTokens } = require('../extension.js')._interno;
 
 const HORA = 3600 * 1000;
 let ok = 0;
@@ -53,6 +53,67 @@ prueba('sin energía no juega', () => {
   const e = estadoNuevo();
   e.energia = 10;
   assert.strictEqual(hacer(e, 'jugar').anim, 'no');
+});
+
+prueba('mientras Claude trabaja solo come', () => {
+  const e = estadoNuevo();
+  const antes = { ...e };
+  for (const accion of ['jugar', 'dormir', 'limpiar', 'mimo']) {
+    const r = hacer(e, accion, 'tokens', true);
+    assert.strictEqual(r.frase, 'ocupado', accion);
+    assert.strictEqual(r.anim, 'no', accion);
+  }
+  assert.deepStrictEqual(e, antes); // no cambió nada
+  assert.strictEqual(hacer(e, 'galleta', 'tokens', true).anim, 'comer');
+});
+
+prueba('si lo despierta una tarea queda de mal humor, y una galleta se lo pasa', () => {
+  const e = estadoNuevo();
+  const ahora = Date.now();
+  hacer(e, 'dormir');
+  const felicidad = e.felicidad;
+  despertarPorTarea(e, ahora);
+  assert.strictEqual(e.durmiendo, false);
+  assert.strictEqual(e.felicidad, felicidad - 8);
+  assert.strictEqual(animoDe(e, null, ahora + 1000), 'malhumor');
+  assert.strictEqual(animoDe(e, null, ahora + MALHUMOR_MS + 1) === 'malhumor', false); // se le pasa solo
+  e.saciedad = 50;
+  hacer(e, 'galleta');
+  assert.strictEqual(animoDe(e, null, ahora + 1000) === 'malhumor', false);
+});
+
+prueba('los tokens que lo despiertan también lo ponen de mal humor; el botón no', () => {
+  const e = estadoNuevo();
+  hacer(e, 'dormir');
+  const r = aplicarTokens(e, { esfuerzo: 200000, crudos: 50000 }, 40000);
+  assert.strictEqual(r.frase, 'despertado');
+  assert.strictEqual(animoDe(e, null), 'malhumor');
+  const otro = estadoNuevo();
+  hacer(otro, 'dormir');
+  hacer(otro, 'dormir'); // despertar con el botón
+  assert.strictEqual(otro.malhumorHasta, 0);
+});
+
+prueba('OmegaTokenmon pide 500 galletas y 30 días de cuidado', () => {
+  const e = estadoNuevo();
+  e.galletas = 800;
+  e.diasCuidado = 29;
+  assert.strictEqual(etapaDe(e).id, 'mega');
+  e.diasCuidado = 30;
+  assert.strictEqual(etapaDe(e).id, 'leyenda');
+  e.galletas = 499;
+  assert.strictEqual(etapaDe(e).id, 'mega');
+});
+
+prueba('los días de cuidado cuentan días distintos con galleta', () => {
+  const e = estadoNuevo();
+  e.saciedad = 10;
+  hacer(e, 'galleta');
+  hacer(e, 'galleta');
+  assert.strictEqual(e.diasCuidado, 1);
+  e.ultimoDiaCuidado = 'otro día';
+  hacer(e, 'galleta');
+  assert.strictEqual(e.diasCuidado, 2);
 });
 
 prueba('dormido no come', () => {

@@ -4,6 +4,27 @@ All notable changes to Tokengotchi are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project follows [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+## [0.10.0]
+
+### Added
+- Each stage now changes the drawing, not just the size. Sun: stubs and big eyes (Bitmon), short rays (Tokenmon), longer glowing rays (Promptmon), crown and golden aura (MegaTokenmon). CCito: antenna (Bitmon), plain helmet (Tokenmon), helmet lights (Promptmon), crest of light, crown and aura (MegaTokenmon).
+- A white flash when the pet evolves.
+- While Claude is working the pet only accepts cookies: playing, sleeping, cleaning and petting get a "not now, I'm working".
+- A secret fifth stage, OmegaTokenmon, for pets that get real dedication (the README shows only its name and a silhouette). Once MegaTokenmon, the panel says what is missing.
+- Grumpy mood: if a Claude task wakes the pet up (instead of the Wake up button), it stays grumpy for 15 minutes, with a frown and a little less happiness. A cookie cheers it up.
+- While Claude works, the Play, Sleep and Clean buttons dim, with a tooltip explaining why.
+- Petting hint: hovering over the pet says that a click pets it, and a newly hatched pet tells you so.
+- README: image with all the stages of both drawings, with the secret one as a silhouette.
+
+### Fixed
+- CCito's crown and crest were cut off at the top of the screen as MegaTokenmon.
+- CCito's cheeks looked grey on the green body.
+- With CCito, code sparks no longer cross the helmet and the sweat drop sits lower.
+- Spanish README: a 5-hour session reset gives +40 energy (was listed as +30).
+- Status line: an idle Claude Code session no longer overwrites a newer 5 h / weekly percentage saved by another session (fix by a collaborator).
+
 ## [0.9.0]
 
 ### Added

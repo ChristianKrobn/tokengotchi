@@ -2,7 +2,7 @@
   "name": "tokengotchi",
   "displayName": "%displayName%",
   "description": "%description%",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "publisher": "krobn",
   "license": "MIT",
   "icon": "images/icon.png",
@@ -38,7 +38,7 @@
   ],
   "main": "./extension.js",
   "scripts": {
-    "test": "node test/actividad.test.js && node test/logica.test.js && node test/tokens.test.js && node test/limites.test.js && node test/usage.test.js && node test/idioma.test.js && node scripts/validar-i18n.js",
+    "test": "node test/actividad.test.js && node test/logica.test.js && node test/tokens.test.js && node test/limites.test.js && node test/usage.test.js && node test/barra.test.js && node test/idioma.test.js && node scripts/validar-i18n.js",
     "capturas": "node scripts/capturas.js",
     "gif": "node scripts/capturas.js --gif"
   },

@@ -37,7 +37,13 @@ const ETAPAS = [
   { id: 'novato', desde: 10, escala: 0.8 },
   { id: 'campeon', desde: 40, escala: 0.95 },
   { id: 'mega', desde: 100, escala: 1.05, corona: true },
+  // Secreta: además de galletas, pide días distintos en los que comió al menos una (dedicación, no apuro).
+  { id: 'leyenda', desde: 500, dias: 30, escala: 1.08, corona: true },
 ];
+
+// Si lo despierta una tarea de Claude (y no el botón), queda de mal humor un rato. Una galleta se lo pasa.
+const MALHUMOR_MS = 15 * 60 * 1000;
+const MALHUMOR_FELICIDAD = 8;
 
 const ANIMOS_MAL = ['hambre', 'triste', 'sueno', 'migas'];
 const ANIMOS_ESTRES = ['estresado', 'panico', 'sinPilas'];
@@ -73,7 +79,17 @@ function estadoNuevo() {
     tokensHoy: 0,
     tokensTotal: 0,
     diaTokens: new Date().toDateString(),
+    diasCuidado: 0, // días distintos en los que comió al menos una galleta
+    ultimoDiaCuidado: '',
+    malhumorHasta: 0,
   };
+}
+
+// Lo despertó una tarea de Claude: se levanta, pero enojado.
+function despertarPorTarea(e, ahora = Date.now()) {
+  e.durmiendo = false;
+  e.malhumorHasta = ahora + MALHUMOR_MS;
+  e.felicidad = limitar(e.felicidad - MALHUMOR_FELICIDAD);
 }
 
 // Las funciones de lógica devuelven reacciones { frase, anim, vars }:
@@ -94,7 +110,7 @@ function aplicarTokens(e, uso, tokensPorPunto, presion = 0) {
 
   const vars = { n: formatoTokens(uso.crudos) };
   if (e.durmiendo && puntos >= 1) {
-    e.durmiendo = false;
+    despertarPorTarea(e);
     return { frase: 'despertado', anim: 'no', vars };
   }
   if (e.energia < 15) return { frase: 'agotado', anim: 'agotado', vars };
@@ -102,18 +118,21 @@ function aplicarTokens(e, uso, tokensPorPunto, presion = 0) {
   return null;
 }
 
+const alcanzada = (e, et) => e.galletas >= et.desde && (e.diasCuidado || 0) >= (et.dias || 0);
+
 function etapaDe(e) {
-  return ETAPAS.filter((et) => e.galletas >= et.desde).pop();
+  return ETAPAS.filter((et) => alcanzada(e, et)).pop();
 }
 
 // Devuelve la clave del ánimo (animo.<clave> en i18n).
-function animoDe(e, lim) {
+function animoDe(e, lim, ahora = Date.now()) {
   if (e.durmiendo) return 'durmiendo';
   const cinco = lim && lim.cinco ? lim.cinco.pct : 0;
   const semana = lim && lim.semana ? lim.semana.pct : 0;
   if (cinco >= 100 || semana >= 100) return 'sinPilas';
   if (cinco >= 85 || semana >= 90) return 'panico';
   if (cinco >= 60 || semana >= 75) return 'estresado';
+  if ((e.malhumorHasta || 0) > ahora) return 'malhumor';
   if (e.saciedad < 25) return 'hambre';
   if (e.energia < 20) return 'sueno';
   if (e.limpieza < 30) return 'migas';
@@ -148,11 +167,17 @@ function avanzar(e, ahora = Date.now(), factor = 1, energiaPorTiempo = true, des
 // Aplica una acción y devuelve la reacción para mostrar.
 // modo 'tokens': la energía solo la gastan los tokens (jugar no cansa).
 // modo 'tiempo': tamagotchi clásico, jugar cansa.
-function hacer(e, accion, modo = 'tiempo') {
+// Mientras Claude trabaja solo acepta galletas (premiar al guardar sigue andando: no es algo que se le pide).
+const OCUPADO_NO = ['jugar', 'dormir', 'limpiar', 'mimo'];
+
+// trabajando = true: Claude está trabajando.
+function hacer(e, accion, modo = 'tiempo', trabajando = false) {
   const antes = etapaDe(e).id;
   let r;
   if (e.durmiendo && accion !== 'dormir' && accion !== 'limpiar') {
     r = { frase: 'durmiendo', anim: 'no' };
+  } else if (trabajando && OCUPADO_NO.includes(accion)) {
+    r = { frase: 'ocupado', anim: 'no' };
   } else {
     switch (accion) {
       case 'galleta':
@@ -164,6 +189,9 @@ function hacer(e, accion, modo = 'tiempo') {
           e.felicidad = limitar(e.felicidad + 6);
           e.limpieza = limitar(e.limpieza - 7);
           e.galletas += 1;
+          const hoy = new Date().toDateString();
+          if (e.ultimoDiaCuidado !== hoy) { e.ultimoDiaCuidado = hoy; e.diasCuidado = (e.diasCuidado || 0) + 1; }
+          e.malhumorHasta = 0; // una galleta le pasa el mal humor
           r = { frase: 'galleta', anim: 'comer' };
         }
         break;
@@ -216,6 +244,7 @@ class Mascota {
     this.context = context;
     this.vista = undefined;
     this.ultimoPremioGuardar = 0;
+    this.primeraVez = !context.globalState.get(CLAVE);
     this.estado = Object.assign(estadoNuevo(), context.globalState.get(CLAVE) || {});
     this.lector = new LectorTokens(context.globalState.get(CLAVE_LECTOR));
     this.actividad = new Actividad();
@@ -420,8 +449,8 @@ class Mascota {
       switch (r.clave) {
         case 'prompt':
           if (this.estado.durmiendo) {
-            this.estado.durmiendo = false;
-            reaccion = { frase: 'llamado', anim: 'saltar' };
+            despertarPorTarea(this.estado);
+            reaccion = { frase: 'llamado', anim: 'no' };
             this.refrescar();
           } else reaccion = { frase: 'prompt', anim: 'mimo' };
           break;
@@ -549,7 +578,7 @@ class Mascota {
 
   accion(nombre) {
     this.avanzarReloj();
-    const r = hacer(this.estado, nombre, this.modo());
+    const r = hacer(this.estado, nombre, this.modo(), this.actividad.trabajando());
     this.guardar();
     this.refrescar();
     this.mostrar(r, nombre === 'guardar');
@@ -580,6 +609,7 @@ class Mascota {
     this.guardar();
     this.refrescar();
     this.mostrar({ frase: 'nacer', anim: 'crecer' }, true);
+    setTimeout(() => this.mostrar({ frase: 'pistaMimo', anim: 'mimo' }, true), 3600);
   }
 
   alGuardarArchivo() {
@@ -602,6 +632,7 @@ class Mascota {
     const icono = e.durmiendo ? '💤'
       : animo === 'panico' || animo === 'sinPilas' ? '😱'
       : animo === 'estresado' ? '😬'
+      : animo === 'malhumor' ? '😠'
       : animo === 'feliz' ? '😄'
       : ANIMOS_MAL.includes(animo) ? '🥺' : '🙂';
 
@@ -678,7 +709,12 @@ class Mascota {
     vista.webview.options = { enableScripts: true, localResourceRoots: [this.media] };
     this.dibujarVista();
     vista.webview.onDidReceiveMessage((m) => {
-      if (m.tipo === 'listo') { this.refrescar(); this.enviarActividad(); return; }
+      if (m.tipo === 'listo') {
+        this.refrescar(); this.enviarActividad();
+        // Primera vez que se abre: que sepa que con un clic lo mima.
+        if (this.primeraVez) { this.primeraVez = false; setTimeout(() => this.mostrar({ frase: 'pistaMimo', anim: 'mimo' }, true), 800); }
+        return;
+      }
       if (m.tipo === 'config') {
         const validos = { dibujo: DIBUJOS, voz: VOCES };
         const ok = m.clave === 'idioma' || m.clave === 'modo' || (validos[m.clave] && validos[m.clave].includes(m.valor));
@@ -729,8 +765,16 @@ class Mascota {
       <div class="globo oculto" id="globo"></div>
       <div class="galleta-cae" id="galletaCae" aria-hidden="true"></div>
       <svg id="bicho" viewBox="0 0 200 200" role="img" aria-label="${t('ui.ariaMascota')}">
+        <title>${t('ui.mimoAyuda')}</title>
+        <defs>
+          <radialGradient id="gradAura">
+            <stop offset="55%" stop-color="#f2c14e" stop-opacity=".55"/>
+            <stop offset="100%" stop-color="#f2c14e" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
         <g id="escala">
           <g class="flotar"><g id="cuerpo">
+            <circle id="aura" cx="100" cy="112" r="92" fill="url(#gradAura)"/>
             <g class="solo-sol">
               <g id="rayos"></g>
               <circle cx="100" cy="112" r="56" class="piel"/>
@@ -740,14 +784,21 @@ class Mascota {
               <rect x="116" y="162" width="22" height="16" rx="7" class="cc-pata"/>
               <rect x="44" y="70" width="112" height="98" rx="18" class="cc-cuerpo"/>
               <rect x="54" y="90" width="10" height="40" rx="5" class="cc-reflejo"/>
+              <g id="ccAntena">
+                <path d="M100 71 V52" class="cc-antena-palo"/>
+                <circle cx="100" cy="48" r="6" class="cc-luz"/>
+              </g>
               <g id="ccCresta"></g>
-              <path d="M50 88 C50 54 74 42 100 42 C126 42 150 54 150 88 Z" class="cc-casco"/>
-              <path d="M64 70 C68 56 80 50 92 48" class="cc-brillo"/>
-              <rect x="46" y="76" width="108" height="16" rx="8" class="cc-visera"/>
-              <g id="ccLuces"></g>
+              <g id="ccCasco">
+                <path d="M50 88 C50 54 74 42 100 42 C126 42 150 54 150 88 Z" class="cc-casco"/>
+                <path d="M64 70 C68 56 80 50 92 48" class="cc-brillo"/>
+                <rect x="46" y="76" width="108" height="16" rx="8" class="cc-visera"/>
+                <g id="ccLuces"></g>
+              </g>
             </g>
             <g id="corona" class="oculto">
               <path d="M78 62 l6 -18 l10 12 l6 -16 l6 16 l10 -12 l6 18 z" class="oro"/>
+              <circle id="gema" cx="100" cy="55" r="3.5" class="gema"/>
             </g>
             <ellipse cx="72" cy="128" rx="9" ry="5" class="cachete"/>
             <ellipse cx="128" cy="128" rx="9" ry="5" class="cachete"/>
@@ -760,6 +811,9 @@ class Mascota {
             <g id="ojosFelices" class="oculto trazo">
               <path d="M74 107 q8 -10 16 0"/><path d="M110 107 q8 -10 16 0"/>
             </g>
+            <g id="cejas" class="oculto trazo">
+              <path d="M72 88 l17 7"/><path d="M128 88 l-17 7"/>
+            </g>
             <g id="ojosDormidos" class="oculto trazo">
               <path d="M74 103 q8 7 16 0"/><path d="M110 103 q8 7 16 0"/>
             </g>
@@ -771,6 +825,11 @@ class Mascota {
             </g>
             <path id="gota" class="oculto agua" d="M146 86 q6 10 0 14 q-6 -4 0 -14 z"/>
           </g></g>
+          <g id="estrellas">
+            <path d="M100 30 l3 8 l8 3 l-8 3 l-3 8 l-3 -8 l-8 -3 l8 -3 z"/>
+            <path d="M100 30 l3 8 l8 3 l-8 3 l-3 8 l-3 -8 l-8 -3 l8 -3 z" transform="rotate(120 100 112)"/>
+            <path d="M100 30 l3 8 l8 3 l-8 3 l-3 8 l-3 -8 l-8 -3 l8 -3 z" transform="rotate(240 100 112)"/>
+          </g>
         </g>
         <g id="migas"></g>
         <g id="pelota" class="oculto">
@@ -867,4 +926,4 @@ function activate(context) {
 
 function deactivate() {}
 
-module.exports = { activate, deactivate, _interno: { estadoNuevo, avanzar, hacer, etapaDe, animoDe, aplicarTokens, formatoTokens, leerLimites, ETAPAS, Mascota } };
+module.exports = { activate, deactivate, _interno: { estadoNuevo, avanzar, hacer, etapaDe, animoDe, despertarPorTarea, MALHUMOR_MS, aplicarTokens, formatoTokens, leerLimites, ETAPAS, Mascota } };
