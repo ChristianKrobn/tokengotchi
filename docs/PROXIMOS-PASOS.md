@@ -1,13 +1,13 @@
 # Próximos pasos
 
-Estado al 14/12/2026: **Tokengotchi 0.10.0 lista para subir** (la 0.9.0 está publicada y aprobada) en el [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=krobn.tokengotchi). Incluye lo de la 0.8.2, que nunca salió sola al Marketplace.
+Estado al 14/12/2026: **Tokengotchi 0.10.0 publicado y aprobado** en el [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=krobn.tokengotchi).
 
 ## Inmediato
 
 - [x] La 0.8.1 pasó la verificación y el GIF se ve arriba de la página del Marketplace.
 - [x] 0.8.2: nuevo balance del modo `tokens` (energía −0,5, saciedad −1,5, felicidad −0,4 por punto; dormir +40/h; descanso +10/h con Claude sin trabajar; sesión renovada +40) y lectura de `/usage` más tolerante.
 - [x] 0.9.0: dibujos (sol o CCito), voz opcional y vida propia (ocio y quejas). La voz se probó en VS Code con Windows.
-- [ ] 0.10.0: etapas que cambian el dibujo, OmegaTokenmon secreta (500 galletas + 30 días de cuidado), mal humor, botones grises mientras trabaja, pista de mimos y arreglo de cuotas de la barra. Falta subir el .vsix al Marketplace.
+- [x] 0.10.0: etapas que cambian el dibujo, OmegaTokenmon secreta (500 galletas + 30 días de cuidado), mal humor, botones grises mientras trabaja, pista de mimos y arreglo de cuotas de la barra.
 - [ ] **Crédito de CCito**: hoy dice "un colaborador", sin nombre, porque todavía no dio su OK. Si lo da, poner el nombre en el `CHANGELOG` (y donde corresponda) en la próxima versión.
 - [ ] **Resto del parche CCito** (`Downloads\CCito.patch`): el arreglo de `statusline.js` entró en la 0.10.0; falta decidir el refactor de las reglas a `reglas.js`/`reglas.json`. La mascota de escritorio y el chat con `claude -p` quedan afuera.
 - [ ] Probar la voz en Mac y Linux (usa `speechSynthesis` de la vista; si no anda, plan B: voz del sistema desde la extensión).
