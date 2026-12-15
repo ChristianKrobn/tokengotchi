@@ -270,7 +270,7 @@ await foto(chrome, escena({
 .pantalla::before{content:'?';position:absolute;inset:0;display:grid;place-items:center;z-index:5;
 font:800 92px var(--vscode-font-family);color:#fff;text-shadow:0 0 12px rgb(0 0 0 / .6)}` : '';
       const html = escena({ idioma: 'en', estado: { galletas, diasCuidado: secreta ? 30 : 0, saciedad: 85, felicidad: 90, energia: 85, limpieza: 95, nacimiento: ahora - 3600e3 } })
-        .replace('</head>', `<style>body{padding:6px 8px}${misterio}</style></head>`);
+        .replace('</head>', `<style>body{padding:6px 8px}#animo,#btn-menu{display:none}.cabecera{justify-content:center}${misterio}</style></head>`);
       const f = path.join(tmp, `etapa-${dibujo}-${galletas}.html`);
       fs.writeFileSync(f, html);
       celdas += `<iframe src="${pathToFileURL(f).href}" scrolling="no"></iframe>`;
